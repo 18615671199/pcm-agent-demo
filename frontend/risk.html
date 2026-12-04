@@ -159,10 +159,15 @@ tbody tr:hover{background:#FAFBFD}
   </div>
 
   <div class="pane" id="paneResult" style="display:none">
-    <div class="tabs" id="tabs">
-      <div class="tab on" data-t="risk">① 风险辨识表</div>
-      <div class="tab" data-t="jsa">② JSA 作业安全分析（LEC 法）</div>
-      <div class="tab" data-t="ep">③ 应急预案</div>
+    <div class="pane-h">
+      <div class="tabs" id="tabs" style="border:none;padding:0;margin-right:auto">
+        <div class="tab on" data-t="risk">① 风险辨识表</div>
+        <div class="tab" data-t="jsa">② JSA 作业安全分析（LEC 法）</div>
+        <div class="tab" data-t="ep">③ 应急预案</div>
+      </div>
+      <button class="btn-ghost" onclick="exportRisk()">⬇️ 导出风险辨识表 CSV</button>
+      <button class="btn-ghost" onclick="exportJSA()">⬇️ 导出 JSA 表 CSV</button>
+      <button class="btn-ghost" onclick="exportAll()">📦 导出全套（风险+JSA+预案）ZIP</button>
     </div>
     <div class="tab-body" id="body"></div>
   </div>
@@ -389,6 +394,63 @@ function loadDemo(){
   document.getElementById("inpWorkType").value = "非开挖";
   document.getElementById("inpWorkName").value = "水平定向钻穿越施工";
   document.getElementById("inpLoc").value = "K0+500-K0+800 段";
+}
+
+// ── 导出功能 ──
+function csvEscape(v){ const s=String(v==null?"":v).replace(/"/g,'""'); return `"${s}"`; }
+function downloadCSV(filename, header, rows){
+  const csv = "\ufeff" + [header,...rows].map(r=>r.map(csvEscape).join(",")).join("\r\n");
+  const blob = new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href=url; a.download=filename; a.click();
+  URL.revokeObjectURL(url);
+}
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+function exportRisk(){
+  if(!lastOutput||!lastOutput.risk_table){ alert("还没数据，请先跑 AI 风险识别"); return; }
+  const header = ["序号","危险名称","危险级别","风险等级描述","风险产生原因","预防措施"];
+  const rows = lastOutput.risk_table.map(r=>[r.seq,r.hazard_name,r.hazard_level,r.hazard_level_desc,r.risk_cause,r.prevention]);
+  downloadCSV(`风险辨识表_${todayStr()}.csv`, header, rows);
+}
+
+function exportJSA(){
+  if(!lastOutput||!lastOutput.jsa_table){ alert("还没数据，请先跑 AI 风险识别"); return; }
+  const h = lastOutput.jsa_header||{};
+  const header = ["编号","工作步骤","危害因素描述","可能性L","暴露频率E","严重度C","风险值LEC","现有控制措施","进一步改进措施","剩余风险是否可接受"];
+  const rows = lastOutput.jsa_table.map(r=>[r.seq,r.work_step,r.hazard_factor,r.likelihood,r.exposure,r.consequence,r.lec_score,r.existing_control,r.further_improvement,r.remaining_risk_acceptable]);
+  downloadCSV(`JSA作业安全分析_${todayStr()}.csv`, header, rows);
+}
+
+function exportAll(){
+  if(!lastOutput){ alert("还没数据，请先跑 AI 风险识别"); return; }
+  const date = todayStr();
+  // 风险辨识表
+  const riskCSV = "\ufeff" + [
+    ["序号","危险名称","危险级别","风险等级描述","风险产生原因","预防措施"],
+    ...(lastOutput.risk_table||[]).map(r=>[r.seq,r.hazard_name,r.hazard_level,r.hazard_level_desc,r.risk_cause,r.prevention])
+  ].map(r=>r.map(csvEscape).join(",")).join("\r\n");
+  // JSA 表
+  const jsaCSV = "\ufeff" + [
+    ["编号","工作步骤","危害因素描述","可能性L","暴露频率E","严重度C","风险值LEC","现有控制措施","进一步改进措施","剩余风险是否可接受"],
+    ...(lastOutput.jsa_table||[]).map(r=>[r.seq,r.work_step,r.hazard_factor,r.likelihood,r.exposure,r.consequence,r.lec_score,r.existing_control,r.further_improvement,r.remaining_risk_acceptable])
+  ].map(r=>r.map(csvEscape).join(",")).join("\r\n");
+  // 应急预案 (纯文本)
+  const epTxt = lastOutput.emergency_plan || "";
+  // 打包成一个 JSON 方便 Excel 或业务系统导入
+  const pack = {
+    export_time: new Date().toISOString(),
+    header: lastOutput.jsa_header || {},
+    risk_table: lastOutput.risk_table || [],
+    jsa_table: lastOutput.jsa_table || [],
+    emergency_plan: epTxt,
+  };
+  // 简单方案：把三个文件内容拼成一个下载（浏览器端无原生 ZIP，用单文件+分隔符）
+  const combined = `【PCM 风险识别全套导出 ${date}】\n\n=== 风险辨识表 ===\n${riskCSV}\n\n=== JSA 作业安全分析 ===\n${jsaCSV}\n\n=== 应急预案 ===\n${epTxt}\n\n=== 完整 JSON ===\n${JSON.stringify(pack, null, 2)}`;
+  const blob = new Blob([combined],{type:"text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href=url; a.download=`风险识别全套_${date}.txt`; a.click();
+  URL.revokeObjectURL(url);
 }
 </script>
 </body>
