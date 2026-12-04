@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 生成质量检查表</title>
+<style>
+:root{--navy:#0C2237;--navy2:#11304F;--blue:#1B5CB8;--blue2:#2E6FD1;--bg:#F2F5F9;--card:#FFF;--line:#E3E9F1;--ink:#1F2D3D;--ink2:#5A6B7F;--ink3:#93A1B3;--red:#D93843;--redbg:#FDEDEE;--grn:#189A46;--grnbg:#E8F6EE;--orn:#E07B0A;--orngbg:#FDF3E3}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#fff;color:var(--ink);font-size:13px}
+.wrap{padding:20px 24px 28px}
+.hd{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:2px solid var(--navy);margin-bottom:14px}
+.hd-bar{width:4px;height:24px;background:var(--blue);border-radius:2px}
+.hd h1{font-size:18px;color:var(--navy)}
+.hd .sub{font-size:11px;color:var(--ink3);margin-left:8px;background:var(--blue);color:#fff;padding:2px 9px;border-radius:99px}
+.basic{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 20px;background:#F7F9FC;padding:14px 18px;border-radius:8px;margin-bottom:14px;border:1px solid var(--line)}
+.basic .item{font-size:12.5px}
+.basic .item b{display:block;color:var(--ink3);font-size:10.5px;margin-bottom:2px;font-weight:500}
+.basic .item span{color:var(--ink);font-weight:600}
+.basic .item.full{grid-column:span 4}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:var(--navy);color:#fff;font-weight:600;text-align:center;padding:9px 10px;font-size:11.5px;white-space:nowrap}
+tbody td{padding:8px 10px;border:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:#FBFCFE}
+tbody tr:hover{background:#F0F6FF}
+.rs{display:inline-flex;gap:4px}
+.rs label{display:flex;align-items:center;gap:3px;cursor:pointer;padding:2px 7px;border-radius:4px;font-size:11px;border:1px solid var(--line);background:#fff}
+.rs input{margin:0}
+.rs input:checked+span{font-weight:700}
+.rs label:has(input[value="1"]:checked){background:var(--grnbg);border-color:var(--grn);color:var(--grn)}
+.rs label:has(input[value="0"]:checked){background:var(--redbg);border-color:var(--red);color:var(--red)}
+.rs label:has(input[value="-"]:checked){background:#F4F5F7;border-color:var(--ink3);color:var(--ink3)}
+.flow{background:#F7F9FC;border:1px solid var(--line);border-radius:8px;padding:12px 18px;margin-top:14px}
+.flow h4{font-size:12.5px;color:var(--navy);margin-bottom:8px}
+.flow-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;font-size:12px}
+.flow-row div{padding:6px 10px;background:#fff;border:1px solid var(--line);border-radius:5px;text-align:center}
+.empty{text-align:center;padding:40px;color:var(--ink3);font-size:12.5px}
+.load{text-align:center;padding:30px;color:var(--blue);font-size:13px}
+.toolbar{display:flex;gap:10px;margin-bottom:12px}
+.demo-banner{background:linear-gradient(135deg,#FFF8E1,#FFECB3);border:1px solid #F9D47A;border-left:4px solid var(--orn);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#7A4F00;display:flex;align-items:center;gap:8px}
+.demo-banner .demo-icon{font-size:16px}.demo-banner b{color:#7A4F00}
+.progress-wrap{padding:16px 20px;background:#F8FAFC;border-radius:8px;border:1px solid var(--line);margin:12px 0}
+.step-list{display:flex;flex-direction:column;gap:8px}
+.step{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink2);padding:7px 12px;border-radius:8px;background:#fff;border:1px solid var(--line);transition:all .25s}
+.step.done{border-color:#B7EB8F;background:#F6FFED;color:var(--grn)}
+.step.active{border-color:var(--blue);background:#E8F1FD;color:var(--blue)}
+.step-num{width:18px;height:18px;border-radius:50%;background:var(--line);color:var(--ink3);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step.done .step-num{background:var(--grn);color:#fff}
+.step.active .step-num{background:var(--blue);color:#fff}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(27,92,184,.3);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite;margin-right:4px;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err-box{background:var(--redbg);border:1px solid #F5C9CC;border-radius:8px;padding:12px 16px;color:var(--red);font-size:12.5px;margin:10px 0}
+.retry-btn{background:var(--red);color:#fff;border:none;border-radius:5px;padding:5px 12px;font-size:11.5px;font-weight:600;cursor:pointer;margin-top:8px}
+.btn-primary{background:var(--blue);color:#fff;border:none;border-radius:6px;padding:7px 16px;font-size:12.5px;font-weight:600;cursor:pointer}
+.btn-primary:hover{background:var(--blue2)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-excel{background:var(--grn);color:#fff;border:none;border-radius:6px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;margin-left:auto}
+.btn-excel:hover{background:#147a38}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo-banner">
+    <span class="demo-icon">⚠️</span>
+    <span><b>演示生成内容，供人工核对</b></span>
+  </div>
+  <div class="hd">
+    <div class="hd-bar"></div>
+    <h1 id="pageTitle">AI 生成质量检查表</h1>
+    <span class="sub">AI 生成</span>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn-primary" id="btnGen" style="display:none">🔄 重新 AI 生成</button>
+    <button class="btn-excel" id="btnExcel" style="display:none">⬇️ 导出 Excel</button>
+  </div>
+
+  <div id="progressWrap" style="display:none" class="progress-wrap">
+    <div style="font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:10px">🤖 AI 生成进度</div>
+    <div class="step-list" id="stepList"></div>
+  </div>
+  <div id="errBox" style="display:none" class="err-box">
+    <div style="font-weight:600;margin-bottom:4px">❌ AI 生成失败</div>
+    <div id="errMsg" style="font-size:11.5px"></div>
+    <button class="retry-btn" onclick="doGen()">🔄 重新生成</button>
+  </div>
+
+  <div class="basic" id="basic">
+    <div class="item"><b>业务编号</b><span id="f-no">—</span></div>
+    <div class="item"><b>项目分类</b><span id="f-cat">—</span></div>
+    <div class="item full"><b>项目名称</b><span id="f-pname">—</span></div>
+    <div class="item"><b>作业类型</b><span id="f-jtype">—</span></div>
+    <div class="item"><b>作业位置</b><span id="f-site">—</span></div>
+    <div class="item"><b>作业次数</b><span id="f-count">—</span></div>
+    <div class="item"><b>系统类型</b><span id="f-ptype">—</span></div>
+  </div>
+
+  <div id="body">
+    <table id="tbl">
+      <thead><tr>
+        <th style="width:40px">序号</th>
+        <th style="min-width:200px">检查内容</th>
+        <th style="min-width:260px">评定标准</th>
+        <th style="width:160px">是否合格</th>
+        <th style="min-width:140px">备注</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="flow">
+    <h4>📋 处理流程</h4>
+    <div class="flow-row">
+      <div>① 开始<br><span style="color:var(--ink3);font-size:11px">检查人</span></div>
+      <div>② 现场检查<br><span style="color:var(--ink3);font-size:11px">勾选评定</span></div>
+      <div>③ AI 分析<br><span style="color:var(--ink3);font-size:11px">生成报告</span></div>
+      <div>④ 整改下发<br><span style="color:var(--ink3);font-size:11px">不合格项</span></div>
+      <div>⑤ 结束<br><span style="color:var(--ink3);font-size:11px">审批通过</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "";
+const STEPS = ["解析作业输入信息","匹配历史检查表样","AI 生成 质量检查表","AI 计算 合格率统计","后处理 结果规范化"];
+let curList = [];
+let extId = null;
+
+// ---------- 1. 启动：读 URL 参数 → 查状态 → 渲染/轮询/自动生成 ----------
+(function boot(){
+  const qs = new URLSearchParams(location.search);
+  extId = qs.get("id");
+  const params = Object.fromEntries(qs.entries());
+
+  // 先填 basic 信息区（即使还没查到数据也先展示集成方传的元信息）
+  document.getElementById("f-no").textContent = params.id || "—";
+  document.getElementById("f-cat").textContent = params.projectCategory_dictText || "—";
+  document.getElementById("f-pname").textContent = params.projectName_dictText || "—";
+  document.getElementById("f-jtype").textContent = params.jobType_dictText || "—";
+  document.getElementById("f-site").textContent = params.jobSite || "—";
+  document.getElementById("f-count").textContent = params.jobCount || "—";
+  document.getElementById("f-ptype").textContent = params.projectType_dictText || "—";
+  document.getElementById("pageTitle").textContent = "（质量）" + (params.jobType_dictText || "通用") + "检查表";
+  document.title = "（质量）" + (params.jobType_dictText || "通用") + "检查表";
+
+  if(!extId){
+    document.getElementById("btnGen").style.display = "";
+    document.getElementById("btnGen").onclick = doGen;
+    return;
+  }
+
+  const qStr = Object.entries(params).map(([k,v])=>`${encodeURIComponent(k)}=${encodeURIComponent(v||"")}`).join("&");
+  const QUERY_URL = API+"/api/checklist/query?"+qStr;
+
+  // 轮询：found → 渲染；generating → 等 5s 再查；not_found → 触发 SSE
+  function pollOrStart(retries=0){
+    fetch(QUERY_URL).then(r=>r.json()).then(resp=>{
+      if(resp.status === "found"){
+        renderFromOutput(resp.data);
+        document.getElementById("btnExcel").style.display = "";
+        const btn = document.getElementById("btnGen");
+        btn.style.display = "";
+        btn.onclick = doGen;
+      } else if(resp.status === "generating"){
+        if(retries > 36){
+          const pb = document.getElementById("progressWrap"); if(pb) pb.style.display = "none";
+          const bodyEl = document.getElementById("body"); if(bodyEl) bodyEl.innerHTML = '<div class="empty">⏰ 等待超时，点"重新生成"按钮自己开始</div>';
+          const btn = document.getElementById("btnGen");
+          if(btn){ btn.style.display = ""; btn.textContent = "🔄 自己开始生成"; btn.onclick = doGen; }
+          return;
+        }
+        const pb = document.getElementById("progressWrap"); if(pb) pb.style.display = "block";
+        setTimeout(()=>pollOrStart(retries+1), 5000);
+      } else {
+        // not_found → 自己触发生成
+        doGen();
+      }
+    }).catch(err=>{
+      const pb = document.getElementById("progressWrap"); if(pb) pb.style.display = "none";
+      const bodyEl = document.getElementById("body"); if(bodyEl) bodyEl.innerHTML = '<div class="err-box"><div style="font-weight:600">❌ 查询失败</div><div style="font-size:11.5px">'+err.message+'</div></div>';
+    });
+  }
+
+  pollOrStart();
+})();
+
+// ---------- 2. 渲染函数（统一入口） ----------
+function renderFromOutput(out){
+  if(!out || !out.checklist || !out.checklist.length){
+    document.getElementById("body").innerHTML = '<div class="empty">AI 返回了空结果</div>';
+    return;
+  }
+  curList = out.checklist.map(x=>({
+    item: x.item || "",
+    std: x.standard || "",
+    res: (x.result || "√"),  // 后端输出 √/×/-，直接用
+    note: ""
+  }));
+  renderList(curList);
+}
+
+function renderList(list){
+  const tbody = document.getElementById("tbody");
+  if(!tbody){ console.error("[renderList] tbody not found!"); return; }
+  tbody.innerHTML = list.map((r,i)=>{
+    const v = r.res==="√"?1:(r.res==="×"?0:"-");
+    return `<tr>
+      <td style="text-align:center;color:var(--ink3)">${i+1}</td>
+      <td style="font-weight:600">${r.item||""}</td>
+      <td style="color:var(--ink2);font-size:12px">${r.std||""}</td>
+      <td><div class="rs">
+        <label><input type="radio" name="rs${i}" value="1" ${v===1?"checked":""} onchange="updateRes(${i},1)"><span>√</span></label>
+        <label><input type="radio" name="rs${i}" value="0" ${v===0?"checked":""} onchange="updateRes(${i},0)"><span>×</span></label>
+        <label><input type="radio" name="rs${i}" value="-" ${v==="-"?"checked":""} onchange="updateRes(${i},'-')"><span>-</span></label>
+      </div></td>
+      <td style="color:var(--ink3);font-size:12px"><input value="${r.note||""}" style="width:100%;border:1px solid var(--line);border-radius:4px;padding:3px 6px;font-size:12px"></td>
+    </tr>`;
+  }).join("");
+}
+function updateRes(i,v){ curList[i].res = v===1?"√":(v===0?"×":"-"); }
+
+// ---------- 3. SSE 生成 ----------
+function buildStepListHTML(){
+  return STEPS.map((msg,i)=>`
+    <div class="step" data-s="${i}">
+      <div class="step-num">${i+1}</div>
+      <div style="flex:1">
+        <div>${msg}</div>
+        <div style="font-size:10.5px;color:var(--ink3);margin-top:2px" id="sd${i}"></div>
+      </div>
+      <div class="step-status" id="ss${i}" style="font-size:11px;color:var(--ink3)">等待中</div>
+    </div>`).join("");
+}
+function setStep(idx, state, detail="", statusText=""){
+  const el = document.querySelector(`.step[data-s="${idx}"]`);
+  if(!el) return;
+  el.classList.remove("done","active"); el.classList.add(state);
+  const ss = document.getElementById("ss"+idx);
+  if(ss) ss.innerHTML = statusText || (state==="done"?"✓ 完成":state==="active"?`<span class="spinner"></span>执行中`:"等待中");
+  const sd = document.getElementById("sd"+idx);
+  if(sd){ if(detail){ sd.textContent = detail; sd.style.display = "block"; } else { sd.style.display = "none"; } }
+}
+
+async function doGen(){
+  const btn = document.getElementById("btnGen");
+  if(btn){ btn.disabled = true; btn.textContent = "🤖 生成中..."; }
+  document.getElementById("errBox").style.display = "none";
+  document.getElementById("progressWrap").style.display = "block";
+  document.getElementById("stepList").innerHTML = buildStepListHTML();
+
+  // 从 URL 参数构建 payload
+  const qs = new URLSearchParams(location.search);
+  const params = Object.fromEntries(qs.entries());
+  const rawJobType = params.jobType_dictText || "";
+  // 简单映射（和后端保持一致）
+  let wt = "动土";
+  if(/吊装|起重|吊机/.test(rawJobType)) wt = "吊装";
+  else if(/高处|高空/.test(rawJobType)) wt = "高处";
+  else if(/深基坑|基坑/.test(rawJobType)) wt = "深基坑";
+  else if(/非开挖|定向钻|顶管|盾构/.test(rawJobType)) wt = "非开挖";
+  else if(/动土|开挖|管线|土方/.test(rawJobType)) wt = "动土";
+
+  const payload = {
+    project: params.projectName_dictText || "未知项目",
+    work_type: wt,
+    work_name: rawJobType || "质量检查表",
+    contractor: "",
+    inspector: "",
+    inspect_date: null,
+  };
+
+  const headers = {"Content-Type":"application/json"};
+  if(extId) headers["X-External-Id"] = extId;
+
+  try{
+    const resp = await fetch(API+"/api/agents/quality-check/run/stream?external_id="+(extId||""),{
+      method:"POST", headers, body:JSON.stringify(payload)
+    });
+    if(!resp.ok){ throw new Error("HTTP "+resp.status); }
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    while(true){
+      const {done, value} = await reader.read();
+      if(done) break;
+      buf += decoder.decode(value, {stream:true});
+      let idx;
+      while((idx = buf.indexOf("\n\n")) !== -1){
+        const chunk = buf.slice(0, idx); buf = buf.slice(idx+2);
+        let etype="message", dataStr="";
+        for(const line of chunk.split("\n")){
+          if(line.startsWith("event:")) etype = line.slice(6).trim();
+          else if(line.startsWith("data:")) dataStr += (dataStr?"\n":"") + line.slice(5).trim();
+        }
+        if(!dataStr) continue;
+        let data; try{ data = JSON.parse(dataStr); } catch(e){ continue; }
+
+        if(etype==="progress"){
+          for(let i=0;i<data.step-1;i++){ const s=document.querySelector(`.step[data-s="${i}"]`); if(s&&!s.classList.contains("done")) setStep(i,"done","","✓ 完成"); }
+          setStep(data.step-1,"active",data.detail||"","执行中");
+        } else if(etype==="llm_start"){
+          const a=document.querySelector(".step.active"); if(a){ setStep(+a.dataset.s,"active","AI 深度分析中，这步最耗时（约 30-60 秒）","🤖 AI 推理中"); }
+        } else if(etype==="llm_done"){
+          const a=document.querySelector(".step.active"); if(a){ setStep(+a.dataset.s,"done",`AI 推理完成 · ${(data.duration_ms/1000).toFixed(1)}秒`,"✓ 完成"); }
+        } else if(etype==="result"){
+          document.querySelectorAll(".step").forEach((el,i)=>{ if(!el.classList.contains("done")) setStep(i,"done","","✓ 完成"); });
+          const out = data.output;
+          if(out){
+            setTimeout(()=>{
+              document.getElementById("progressWrap").style.display="none";
+              document.getElementById("body").style.display="";
+              renderFromOutput(out);
+              document.getElementById("btnExcel").style.display = "";
+              if(btn){ btn.disabled = false; btn.textContent = "🔄 重新 AI 生成"; btn.style.display = ""; }
+            }, 500);
+          }
+        } else if(etype==="error"){
+          document.getElementById("progressWrap").style.display="none";
+          document.getElementById("errBox").style.display="block";
+          document.getElementById("errMsg").textContent = data.message;
+          if(btn){ btn.disabled = false; btn.textContent = "🔄 重新生成"; btn.style.display = ""; }
+          return;
+        }
+      }
+    }
+  } catch(e){
+    document.getElementById("progressWrap").style.display="none";
+    document.getElementById("errBox").style.display="block";
+    document.getElementById("errMsg").textContent = "请求失败: "+e.message;
+    if(btn){ btn.disabled = false; btn.textContent = "🔄 重新生成"; btn.style.display = ""; }
+  }
+}
+
+document.getElementById("btnExcel").onclick = () => {
+  if(!curList.length) return alert("请先等待 AI 生成完成");
+  let csv = "\uFEFF序号,检查内容,评定标准,是否合格,备注\n";
+  curList.forEach((r,i)=>{ csv += `${i+1},"${r.item}","${r.std}","${r.res}","${r.note||""}"\n`; });
+  const blob = new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href=url; a.download="质量检查表_"+Date.now()+".csv"; a.click();
+  URL.revokeObjectURL(url);
+};
+</script>
+</body>
+</html>
