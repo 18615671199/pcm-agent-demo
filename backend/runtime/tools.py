@@ -100,6 +100,33 @@ def make_get_table_schema_tool() -> Tool:
 
 
 # ---------- Tool 3: 格式校验 ----------
+# 英中文字段名映射（LLM 可能输出英文名，schema 定义用中文名）
+_CN_EN_FIELD_MAP = {
+    "序号": ("seq", "序号"),
+    "危险名称": ("hazard_name", "危险名称"),
+    "危险级别": ("hazard_level", "危险级别"),
+    "风险等级描述": ("hazard_level_desc", "风险等级描述", "hazard_level_desc"),
+    "风险产生原因": ("risk_cause", "风险产生原因"),
+    "预防措施": ("prevention", "预防措施"),
+    "编号": ("seq", "编号"),
+    "工作步骤": ("work_step", "工作步骤"),
+    "危害因素描述": ("hazard_factor", "危害因素描述"),
+    "可能性L": ("likelihood", "可能性L", "L"),
+    "暴露频率E": ("exposure", "暴露频率E", "E"),
+    "严重度C": ("consequence", "严重度C", "C"),
+    "风险值LEC": ("lec_score", "风险值LEC", "LEC"),
+    "现有控制措施": ("existing_control", "现有控制措施"),
+    "进一步改进措施": ("further_improvement", "进一步改进措施"),
+    "剩余风险是否可接受": ("remaining_risk_acceptable", "剩余风险是否可接受"),
+}
+
+
+def _has_col(row: dict, cn_col: str) -> bool:
+    """检查一行是否包含某中文列名对应的英文或中文字段"""
+    aliases = _CN_EN_FIELD_MAP.get(cn_col, (cn_col,))
+    return any(a in row for a in aliases)
+
+
 def make_validate_output_tool() -> Tool:
     def fn(table_name: str = "", rows_json: str = "") -> str:
         """检查行列数等基础约束"""
@@ -123,8 +150,11 @@ def make_validate_output_tool() -> Tool:
                 issues.append(f"第 {i} 行不是对象")
                 continue
             for c in cols:
-                if c not in r and c not in ("序号",):  # 序号允许 LLM 自动补
-                    issues.append(f"第 {i} 行缺少字段: {c}")
+                if c in ("序号", "编号"):  # 序号/编号允许 LLM 自动补
+                    continue
+                if not _has_col(r, c):
+                    aliases = _CN_EN_FIELD_MAP.get(c, (c,))
+                    issues.append(f"第 {i} 行缺少字段: {c} (可接受字段: {', '.join(aliases)})")
         if issues:
             return "⚠️ 校验发现问题:\n" + "\n".join(f"- {x}" for x in issues)
         return "✅ 校验通过"
