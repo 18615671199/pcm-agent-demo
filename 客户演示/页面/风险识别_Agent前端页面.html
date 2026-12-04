@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>风险识别 · 数据输出 系统展示示意页面</title>
+<style>
+  :root{
+    --navy-900:#0C2237; --navy-800:#11304F; --navy-700:#1A4066;
+    --blue-600:#1B5CB8; --blue-500:#2E6FD1; --blue-100:#D8E7F9; --blue-50:#EAF2FC;
+    --bg:#F2F5F9; --card:#FFFFFF; --line:#E3E9F1;
+    --ink:#1F2D3D; --ink-2:#5A6B7F; --ink-3:#93A1B3;
+    --red:#D93843; --red-bg:#FDEDEE;
+    --orange:#E07B0A; --orange-bg:#FDF3E3;
+    --green:#189A46; --green-bg:#E8F6EE;
+    --purple:#7C5CD6; --purple-bg:#F1EDFC;
+    --gold:#F6C445; --dark:#14181D;
+    --mono:"Bahnschrift","Roboto Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+    --shadow:0 1px 2px rgba(16,42,72,.05),0 6px 18px rgba(16,42,72,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",sans-serif;
+    background:
+      linear-gradient(rgba(27,92,184,.028) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(27,92,184,.028) 1px,transparent 1px),
+      var(--bg);
+    background-size:28px 28px,28px 28px,auto;
+    color:var(--ink); font-size:14px;
+  }
+  .hazard{background:repeating-linear-gradient(45deg,var(--gold) 0 7px,var(--dark) 7px 14px)}
+
+  /* ========== 侧边导航 ========== */
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:216px;z-index:50;
+    background:linear-gradient(180deg,var(--navy-900),var(--navy-800));
+    color:#B9C8DA;display:flex;flex-direction:column}
+  .logo{display:flex;align-items:center;gap:10px;padding:18px 16px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .logo-mark{width:34px;height:34px;border-radius:8px;background:var(--blue-500);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;letter-spacing:.5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .logo b{color:#fff;font-size:14.5px;font-weight:600;display:block}
+  .logo span{font-size:11px;color:#7E93AC}
+  .nav{flex:1;overflow-y:auto;padding:12px 10px}
+  .nav a{display:flex;align-items:center;gap:9px;padding:9px 10px;margin:2px 0;border-radius:8px;color:#B9C8DA;text-decoration:none;font-size:13px;transition:background .15s,color .15s;cursor:pointer}
+  .nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav a .ico{width:16px;text-align:center;opacity:.85;font-size:13px}
+  .nav a.sub{padding-left:34px}
+  .nav a.sub2{padding-left:56px;font-size:12.5px}
+  .nav a.active{background:var(--blue-500);color:#fff;font-weight:600;box-shadow:0 4px 10px rgba(30,100,200,.35)}
+  .tag-new{margin-left:auto;font-size:10px;background:var(--gold);color:#3A2A00;padding:1px 6px;border-radius:99px;font-weight:700}
+  .side-foot{padding:12px 16px;font-size:11px;color:#5F7A93}
+  .side-note{background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.18);border-radius:8px;padding:8px 10px;line-height:1.6}
+  .side-note b{color:#D8E4F2}
+
+  /* ========== 主区域 ========== */
+  .main{margin-left:216px;min-height:100vh;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:16px;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);padding:0 24px;height:54px}
+  .crumb{font-size:13px;color:var(--ink-3)}
+  .crumb b{color:var(--blue-600);font-weight:600}
+  .crumb .sep{margin:0 8px;color:#C3CDD9}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+  .clock{font-family:var(--mono);font-size:12.5px;color:var(--ink-2);background:#F4F7FB;border:1px solid var(--line);padding:4px 10px;border-radius:7px}
+  .avatar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+  .avatar i{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--blue-500),#6FA4E8);color:#fff;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:600}
+
+  .content{width:100%;max-width:1280px;margin:0 auto;padding:22px 24px 40px;flex:1}
+
+  .page-head{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+  .ph-stripe{width:8px;height:40px;border-radius:3px}
+  .ph-title h1{font-size:22px;letter-spacing:1px}
+  .ph-title p{font-size:12.5px;color:var(--ink-3);margin-top:3px}
+  .ph-legend{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .lg{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 12px;color:var(--ink-2)}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue-500)}
+  .stat.warn::before{background:var(--red)}
+  .stat.gold::before{background:var(--gold)}
+  .stat.green::before{background:var(--green)}
+  .stat .lbl{font-size:12px;color:var(--ink-3)}
+  .stat .num{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:.5px;margin-top:2px}
+  .stat .sub{font-size:11px;color:var(--ink-3);margin-top:2px}
+
+  .panel{margin-bottom:22px}
+  .panel-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .out-chip{font-size:12px;font-weight:700;color:#fff;background:var(--navy-800);border-radius:6px;padding:4px 10px;letter-spacing:1px}
+  .panel-head h2{font-size:17px}
+  .badge{font-size:11.5px;padding:3px 10px;border-radius:99px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+  .badge.manual{background:var(--purple-bg);color:var(--purple);border:1px solid #DED2F5}
+  .badge.data{background:var(--blue-50);color:var(--blue-600);border:1px solid var(--blue-100)}
+  .panel-note{font-size:12.5px;color:var(--ink-3);line-height:1.7;margin-bottom:12px}
+  .panel-note b{color:var(--ink-2)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+  .card-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#FBFDFF,#F6F9FC);flex-wrap:wrap}
+  .card-head h3{font-size:13.5px;font-weight:600}
+  .btn-ai-main{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;border:none;border-radius:9px;padding:9px 18px;
+    background:linear-gradient(135deg,var(--blue-600),var(--purple));transition:all .2s;box-shadow:0 6px 16px rgba(56,84,200,.35)}
+  .btn-ai-main:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(56,84,200,.45)}
+  .btn-ai-main:disabled{opacity:.6;cursor:wait;transform:none}
+  .btn-ghost{font-size:12px;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 12px;cursor:pointer;transition:all .15s}
+  .btn-ghost:hover{border-color:var(--blue-500);color:var(--blue-600)}
+
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  thead th{font-size:12px;color:var(--ink-2);font-weight:600;text-align:left;background:#F7F9FC;padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+  tbody td{font-size:13px;padding:10px 14px;border-bottom:1px solid #EDF1F6;white-space:nowrap;color:var(--ink);vertical-align:middle}
+  tbody tr:hover{background:#F5F9FF}
+  tbody tr:last-child td{border-bottom:none}
+  td.wrap{white-space:normal;line-height:1.65}
+  .mono{font-family:var(--mono);letter-spacing:.3px}
+  tr.row-in{animation:rowIn 1s ease}
+  @keyframes rowIn{0%{opacity:0;transform:translateY(-10px);background:#DCEBFB}60%{background:#EAF3FE}100%{opacity:1}}
+
+  .type-chip{display:inline-block;font-size:11.5px;font-weight:600;border-radius:5px;padding:2px 9px;background:var(--blue-50);color:var(--blue-600);border:1px solid var(--blue-100)}
+  .type-chip.lift{background:var(--orange-bg);color:var(--orange);border-color:#F3DCBC}
+  .form-badges{display:flex;gap:5px}
+  .fb{font-size:10.5px;font-weight:700;border-radius:4px;padding:2px 7px;white-space:nowrap}
+  .fb.t1{background:var(--green-bg);color:var(--green)}
+  .fb.t2{background:var(--blue-50);color:var(--blue-600)}
+  .fb.t3{background:var(--orange-bg);color:var(--orange)}
+  .btn-view{font-size:12px;color:var(--purple);background:var(--purple-bg);border:1px solid #DED2F5;border-radius:7px;padding:5px 12px;cursor:pointer;transition:all .18s;font-weight:600;white-space:nowrap}
+  .btn-view:hover{background:var(--purple);color:#fff;border-color:var(--purple)}
+
+  .mask{position:fixed;inset:0;background:rgba(10,25,45,.55);backdrop-filter:blur(2px);z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
+  .mask.show{display:flex;animation:fadeIn .2s ease}
+  @keyframes fadeIn{from{opacity:0}}
+  .modal{width:100%;max-width:820px;max-height:90vh;background:#fff;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(8,25,50,.35);animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
+  .modal.wide{max-width:1100px}
+  @keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}}
+  .modal-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#FBFDFF,#F6F9FC);flex-wrap:wrap}
+  .modal-head h3{font-size:15px;display:flex;align-items:center;gap:8px}
+  .modal-head .x{margin-left:auto;width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink-2);cursor:pointer;font-size:14px;line-height:1}
+  .modal-head .x:hover{color:var(--red);border-color:#F0C6C9}
+  .modal-body{overflow-y:auto;padding:16px 18px}
+  .modal-foot{display:flex;gap:10px;padding:12px 18px;border-top:1px solid var(--line);align-items:center}
+  .btn{font-size:13px;border-radius:8px;padding:8px 18px;cursor:pointer;transition:all .15s}
+  .btn-pri{background:var(--blue-600);color:#fff;border:1px solid var(--blue-600);font-weight:600}
+  .btn-pri:hover{background:#15509F}
+  .btn-pri:disabled{opacity:.6;cursor:wait}
+  .btn-line{background:#fff;color:var(--ink-2);border:1px solid var(--line)}
+  .btn-line:hover{border-color:var(--blue-500);color:var(--blue-600)}
+  .modal-foot .spacer{flex:1}
+
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+  .field{margin-bottom:2px}
+  .field.full{grid-column:1/-1}
+  .lab{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+  .lab em{color:var(--red);font-style:normal;margin-left:2px}
+  .lab .tip{font-weight:400;color:var(--ink-3);font-size:11.5px;margin-left:6px}
+  .inp,.sel,.txa{width:100%;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff;transition:border .15s,box-shadow .15s;font-family:inherit}
+  .inp:focus,.sel:focus,.txa:focus{outline:none;border-color:var(--blue-500);box-shadow:0 0 0 3px rgba(46,111,209,.12)}
+  .txa{resize:vertical;min-height:58px;line-height:1.6}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{position:relative;cursor:pointer}
+  .chip input{position:absolute;opacity:0;pointer-events:none}
+  .chip span{display:inline-block;font-size:12.5px;border:1px solid var(--line);border-radius:99px;padding:5px 14px;color:var(--ink-2);background:#fff;transition:all .15s;user-select:none}
+  .chip input:checked + span{background:var(--blue-600);border-color:var(--blue-600);color:#fff;box-shadow:0 3px 8px rgba(27,92,184,.3)}
+
+  #genSteps{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+  #genSteps[hidden]{display:none}
+  .gs-title{font-size:12.5px;font-weight:700;color:var(--purple);display:flex;align-items:center;gap:7px;margin-bottom:10px}
+  .gs{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink-3);padding:5px 0;opacity:.35;transition:opacity .3s}
+  .gs.on{opacity:1;color:var(--ink)}
+  .gs.done{color:var(--ink-2)}
+  .gs .mk{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+  .gs .mk.wait{border:2px solid #D9E2EC}
+  .gs .mk.run{border:2px solid var(--blue-100);border-top-color:var(--blue-600);animation:spin .7s linear infinite}
+  .gs .mk.ok{background:var(--green);color:#fff}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spinner{display:inline-block;width:12px;height:12px;border:2px solid var(--blue-100);border-top-color:var(--blue-600);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:5px}
+
+  .rec-line{font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .rec-line .mono{color:var(--ink)}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:0 18px;background:#FBFCFE}
+  .tab{display:flex;align-items:center;gap:7px;padding:11px 14px;font-size:13px;cursor:pointer;border:none;background:none;color:var(--ink-2);font-weight:600;border-bottom:2px solid transparent;transition:color .15s;white-space:nowrap}
+  .tab .tno{width:17px;height:17px;border-radius:50%;background:#E8EDF4;color:var(--ink-2);font-size:10.5px;display:flex;align-items:center;justify-content:center;font-family:var(--mono)}
+  .tab:hover{color:var(--blue-600)}
+  .tab.active{color:var(--blue-600);border-bottom-color:var(--blue-600)}
+  .tab.active .tno{background:var(--blue-600);color:#fff}
+  .tabpane{display:none}
+  .tabpane.show{display:block;animation:fadeIn .25s ease}
+  .pane-tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;border-radius:99px;padding:3px 10px;margin-bottom:10px}
+  .pane-tag.g{background:var(--green-bg);color:var(--green)}
+  .pane-tag.b{background:var(--blue-50);color:var(--blue-600)}
+  .pane-tag.o{background:var(--orange-bg);color:var(--orange)}
+
+  .risk-table td.wrap{min-width:200px}
+  .risk-table th:nth-child(1),.risk-table td:nth-child(1){width:52px;text-align:center;font-family:var(--mono);font-weight:700;color:var(--ink-2)}
+  .rlv{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:2px 8px;white-space:nowrap}
+  .rlv.major{background:var(--red-bg);color:var(--red);border:1px solid #F5C9CC}
+  .rlv.big{background:var(--orange-bg);color:var(--orange);border:1px solid #F3DCBC}
+  .rlv.mid{background:#FDF6DC;color:#B08900;border:1px solid #F0E2A6}
+  .cause,.prev{margin:0;padding-left:16px}
+  .cause li,.prev li{margin:3px 0;line-height:1.6}
+  .prev li::marker{color:var(--green);font-weight:700}
+
+  .jsa-info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .info{background:#F7F9FC;border:1px solid #EDF1F6;border-radius:8px;padding:8px 12px}
+  .info .k{font-size:11px;color:var(--ink-3)}
+  .info .v{font-size:12.5px;font-weight:600;margin-top:2px;line-height:1.5}
+  .info.full{grid-column:1/-1}
+  .cb-strip{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-2);background:var(--blue-50);border:1px solid var(--blue-100);border-radius:8px;padding:8px 12px;margin-bottom:12px}
+  .cb-strip b{color:var(--blue-600)}
+  .cb-ck::before{content:"☑";color:var(--green);margin-right:4px;font-weight:700}
+  .jsa-table{min-width:1080px}
+  .jsa-table td.num{font-family:var(--mono);text-align:center;font-weight:700;color:var(--ink-2);width:44px}
+  .jsa-table td.dv{font-family:var(--mono);text-align:center;font-weight:700;width:120px}
+  .d-badge{display:inline-flex;flex-direction:column;align-items:center;gap:1px;border-radius:6px;padding:3px 9px;line-height:1.2}
+  .d-badge .n{font-size:14px}
+  .d-badge .t{font-size:9.5px;font-weight:600}
+  .d-lv1{background:#EEF4FB;color:#4A7EC0;border:1px solid #D8E4F4}
+  .d-lv2{background:#FDF6DC;color:#B08900;border:1px solid #F0E2A6}
+  .d-lv3{background:var(--orange-bg);color:var(--orange);border:1px solid #F3DCBC}
+  .d-lv4{background:var(--red-bg);color:var(--red);border:1px solid #F5C9CC}
+  .chg-no{color:var(--ink-3)}
+  .chg-yes{color:var(--orange);font-weight:700}
+
+  .doc{max-width:760px;margin:0 auto;background:#fff;border:1px solid #EDF1F6;border-radius:10px;padding:26px 30px;box-shadow:0 2px 10px rgba(16,42,72,.05)}
+  .doc h2{font-size:16.5px;text-align:center;letter-spacing:2px;margin-bottom:4px}
+  .doc .scope{text-align:center;font-size:12px;color:var(--ink-3);margin-bottom:16px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+  .doc h4{font-size:14px;margin:16px 0 8px;color:var(--navy-800);display:flex;align-items:center;gap:8px}
+  .doc h4::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--blue-600)}
+  .doc p{font-size:13.5px;line-height:1.95;color:var(--ink);text-indent:0;padding-left:18px;margin:4px 0}
+  .doc .hl{color:var(--red);font-weight:700}
+  .doc .safe{color:var(--green);font-weight:700}
+
+  .foot{font-size:12px;color:var(--ink-3);text-align:center;line-height:1.8;padding-top:6px;border-top:1px dashed var(--line)}
+  .foot b{color:var(--ink-2)}
+
+  .toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(20px);background:var(--dark);color:#fff;font-size:13px;border-radius:99px;padding:9px 20px;opacity:0;pointer-events:none;transition:all .3s;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:1120px){
+    .sidebar{display:none}
+    .main{margin-left:0}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .fgrid{grid-template-columns:1fr}
+    .jsa-info{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:560px){
+    .content{padding:16px 12px 32px}
+    .stats{gap:8px}
+    .clock{display:none}
+    .ph-legend{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<!-- 侧边导航 -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">管</div>
+    <div><b>项目管控平台</b><span>Project Control</span></div>
+  </div>
+  <nav class="nav">
+    <a><span class="ico">▤</span>工作台</a>
+    <a><span class="ico">◎</span>项目总览</a>
+    <a><span class="ico">▦</span>项目管控</a>
+    <a class="sub"><span class="ico">·</span>开工准备</a>
+    <a class="sub2">前期手续</a>
+    <a class="sub2">图纸会审</a>
+    <a class="sub2">施工组织设计</a>
+    <a class="sub2 active">风险识别<span class="tag-new">新增</span></a>
+    <a class="sub"><span class="ico">·</span>施工</a>
+    <a class="sub2">作业计划</a>
+    <a class="sub2">隐患监督</a>
+    <a><span class="ico">▦</span>报表中心</a>
+    <a><span class="ico">⚙</span>系统设置</a>
+  </nav>
+  <div class="side-foot">
+    <div class="side-note">
+      <b>系统嵌入点</b><br>
+      项目管控 → 开工准备<br>增加菜单「风险识别」<br>
+      默认 · 数据列表<br>触发 · 按钮【AI识别风险】<br>
+      <span style="color:#8FA6C0">输出 · 一条数据下挂三份表单</span>
+    </div>
+  </div>
+</aside>
+
+<!-- 主区域 -->
+<div class="main">
+  <header class="topbar">
+    <div class="crumb">项目管控<span class="sep">/</span>开工准备<span class="sep">/</span><b>风险识别</b></div>
+    <div class="top-right">
+      <div class="clock" id="clock">2026-11-13 15:20:00</div>
+      <div class="avatar"><i>技</i>技术负责人</div>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="page-head">
+      <div class="ph-stripe hazard"></div>
+      <div class="ph-title">
+        <h1>风险识别</h1>
+        <p>应用阶段：施工组织设计 / 施工方案 / JSA 编制时·前，提供编制参考与依据</p>
+      </div>
+      <div class="ph-legend">
+        <span class="lg"><span class="dot" style="background:var(--purple)"></span>AI识别风险 · 手动触发</span>
+        <span class="lg"><span class="dot" style="background:var(--blue-600)"></span>一条数据 · 下挂三份表单</span>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><div class="lbl">识别记录</div><div class="num" id="stRec">—</div><div class="sub">份 · 一条记录三表单</div></div>
+      <div class="stat green"><div class="lbl">覆盖作业类型</div><div class="num">11</div><div class="sub">动火/深基坑/吊装/动土 等</div></div>
+      <div class="stat warn"><div class="lbl">检出重大危险源</div><div class="num" id="stMajor">—</div><div class="sub">需重点管控</div></div>
+      <div class="stat"><div class="lbl">高度风险工序 D≥160</div><div class="num" id="stHigh">—</div><div class="sub">LEC 法评价</div></div>
+      <div class="stat gold"><div class="lbl">下挂应急预案</div><div class="num" id="stPlan">—</div><div class="sub">文本 · 可导出</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span class="out-chip">输出数据</span>
+        <h2>风险识别记录 · 数据列表</h2>
+        <span class="badge data">默认视图</span>
+        <span class="badge manual">AI识别风险 · 手动触发</span>
+      </div>
+      <p class="panel-note">
+        知识收集：<b>深基坑开挖方案（已收集）</b>。点击【AI识别风险】录入作业信息，系统自动生成
+        <b>施工风险辨识表（预防措施）</b>、<b>作业前风险分析（JSA）</b>、<b>事故应急处置措施（应急预案）</b>——一条数据，下挂三份表单。
+      </p>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>识别记录列表</h3>
+          <button class="btn-ghost" id="btnReset" title="演示用：恢复初始状态">重置演示</button>
+          <button class="btn-ai-main" id="btnOpenGen">✦ AI识别风险</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>记录编号</th><th>项目</th><th>作业类型</th><th>作业名称</th><th>作业位置</th><th>识别时间</th><th>下挂表单</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="tbRec"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      PCM Agent Demo · 基于 FastAPI + ZhipuAI · Railway 永久部署<br>
+      输出：施工风险辨识表 · JSA · 应急预案 · 2026-11-17
+    </footer>
+  </main>
+</div>
+
+<!-- 弹窗1：AI识别风险 · 输入表单 -->
+<div class="mask" id="maskGen">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="hazard" style="width:6px;height:20px;border-radius:3px;display:inline-block"></span>
+      <h3>AI识别风险 <span style="font-size:11.5px;font-weight:400;color:var(--ink-3)">录入作业信息，AI 自动生成三份表单</span></h3>
+      <button class="x" onclick="closeGen()" title="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fgrid">
+        <div class="field">
+          <label class="lab">项目<em>*</em></label>
+          <select class="sel" id="fProj">
+            <option selected>昌吉高新区配气站-呼图壁母站高压管道项目</option>
+            <option>盐城LPG项目</option>
+            <option>成品油管道工程1标段</option>
+            <option>城市燃气管网改造工程</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lab">作业类型<em>*</em><span class="tip">下拉选择</span></label>
+          <select class="sel" id="fType">
+            <option value="动火">🔥 动火作业</option>
+            <option value="深基坑" selected>🏗️ 深基坑作业</option>
+            <option value="高大模板">🏛️ 高大模板作业</option>
+            <option value="管线打开">🔌 管线打开（盲板）</option>
+            <option value="吊装">🏗️ 吊装作业</option>
+            <option value="临时用电">⚡ 临时用电作业</option>
+            <option value="动土">⛏️ 动土作业</option>
+            <option value="沟下">🕳️ 沟下作业</option>
+            <option value="高处">🪜 高处作业</option>
+            <option value="受限空间">💨 受限空间作业</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lab">作业名称<em>*</em></label>
+          <input class="inp" id="fName" value="高压管道穿越基坑开挖作业">
+        </div>
+        <div class="field">
+          <label class="lab">作业位置<em>*</em></label>
+          <input class="inp" id="fLoc" value="K3+500 桩号处">
+        </div>
+        <div class="field full">
+          <label class="lab">作业环境<span class="tip">地貌、地质、地下水、周边管线等</span></label>
+          <textarea class="txa" id="fEnv">毗邻天然气高压管道，地下水位较高，周边有沉降敏感建筑；基坑周边8m内有乡村道路。</textarea>
+        </div>
+        <div class="field">
+          <label class="lab">深度 / 开挖尺寸</label>
+          <input class="inp" id="fTech" value="深度 20m，上口宽 30m，基底宽 26m，开挖长度 100m">
+        </div>
+        <div class="field full">
+          <label class="lab">机具设备<span class="tip">多选</span></label>
+          <div class="chips" id="fEquip">
+            <label class="chip"><input type="checkbox" value="挖掘机" checked><span>挖掘机</span></label>
+            <label class="chip"><input type="checkbox" value="吊车" checked><span>吊车</span></label>
+            <label class="chip"><input type="checkbox" value="潜水泵" checked><span>潜水泵</span></label>
+            <label class="chip"><input type="checkbox" value="装载机"><span>装载机</span></label>
+            <label class="chip"><input type="checkbox" value="发电机"><span>发电机</span></label>
+            <label class="chip"><input type="checkbox" value="电焊机"><span>电焊机</span></label>
+            <label class="chip"><input type="checkbox" value="自卸汽车"><span>自卸汽车</span></label>
+            <label class="chip"><input type="checkbox" value="钢板桩"><span>钢板桩</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div id="genSteps" hidden>
+        <div class="gs-title">✦ AI 识别中…（连接后端 API）</div>
+        <div id="gsList"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span style="font-size:12px;color:var(--ink-3)">知识收集：深基坑开挖方案（已收集 20 块知识块）</span>
+      <div class="spacer"></div>
+      <button class="btn btn-line" id="btnCancel" onclick="closeGen()">取消</button>
+      <button class="btn btn-pri" id="btnStart" onclick="startGen()">开始 AI 识别</button>
+    </div>
+  </div>
+</div>
+
+<!-- 弹窗2：识别结果详情 · 三份表单 -->
+<div class="mask" id="maskDetail">
+  <div class="modal wide">
+    <div class="modal-head">
+      <span class="hazard" style="width:6px;height:20px;border-radius:3px;display:inline-block"></span>
+      <div>
+        <h3>识别结果 · 下挂三份表单</h3>
+        <div class="rec-line" id="recLine"></div>
+      </div>
+      <span class="badge manual" style="margin-left:8px">✦ 一条数据 · 下挂 3 份表单</span>
+      <button class="x" onclick="closeDetail()" title="关闭">✕</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-t="1" onclick="switchTab(1)"><span class="tno">1</span>施工风险辨识表<span style="color:var(--ink-3);font-weight:400">（预防措施）</span></button>
+      <button class="tab" data-t="2" onclick="switchTab(2)"><span class="tno">2</span>作业前风险分析<span style="color:var(--ink-3);font-weight:400">（JSA · LEC 法）</span></button>
+      <button class="tab" data-t="3" onclick="switchTab(3)"><span class="tno">3</span>事故应急处置措施<span style="color:var(--ink-3);font-weight:400">（应急预案·文本）</span></button>
+    </div>
+    <div class="modal-body">
+
+      <div class="tabpane show" id="pane1">
+        <span class="pane-tag g">✓ 表格 · AI 生成 · 依据深基坑风险知识</span>
+        <div class="table-scroll">
+          <table class="risk-table">
+            <thead>
+              <tr><th>序号</th><th>危险源名称</th><th>危险级别</th><th>风险产生的原因</th><th>预防措施</th></tr>
+            </thead>
+            <tbody id="tbRisk"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tabpane" id="pane2">
+        <span class="pane-tag b">✓ 表格 · AI 生成 · 依据 JSA LEC 法 10 列表样</span>
+        <div class="jsa-info">
+          <div class="info"><div class="k">作业项目</div><div class="v" id="jsaProj">—</div></div>
+          <div class="info"><div class="k">日期</div><div class="v mono" id="jsaDate">—</div></div>
+          <div class="info"><div class="k">作业类型</div><div class="v" id="jsaType">—</div></div>
+          <div class="info full"><div class="k">JSA 小组成员</div><div class="v">施工负责人、技术负责人、安全员、作业人员代表</div></div>
+          <div class="info full"><div class="k">工作任务描述</div><div class="v" id="jsaTask">—</div></div>
+        </div>
+        <div class="cb-strip">
+          <span class="cb-ck">已完成工作步骤分析</span>
+          <span class="cb-ck">已完成危害识别</span>
+          <span class="cb-ck">已完成 LEC 风险评价</span>
+          <span class="cb-ck">AI 生成：PCM作业数据 × 安全规则库</span>
+        </div>
+        <div class="table-scroll">
+          <table class="jsa-table">
+            <thead>
+              <tr>
+                <th>工作步骤</th><th>危害因素描述</th>
+                <th style="text-align:center">可能性<br>L</th><th style="text-align:center">暴露<br>E</th><th style="text-align:center">严重度<br>C</th>
+                <th style="text-align:center">风险值<br>D=L×E×C</th>
+                <th>现有控制措施</th><th>进一步改进措施</th><th style="text-align:center">剩余风险<br>是否可接受</th>
+              </tr>
+            </thead>
+            <tbody id="tbJsa"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tabpane" id="pane3">
+        <span class="pane-tag o">✓ 文本 · AI 生成 · 依据深基坑应急预案知识库</span>
+        <div class="doc">
+          <h2>事故应急处置措施</h2>
+          <div class="scope">（应急预案 · 文本） ｜ 适用：<span id="docScope">深基坑开挖作业</span> ｜ AI 生成</div>
+          <div id="docBody" style="font-size:13.5px;line-height:1.95;color:var(--ink);padding:0 18px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span style="font-size:12px;color:var(--ink-3)">编制参考：可导入施工组织设计 / 施工方案 / JSA</span>
+      <div class="spacer"></div>
+      <button class="btn btn-line" onclick="toast('示意演示：导出当前表单（第' + curTab + '份）')">导出当前表单</button>
+      <button class="btn btn-line" onclick="window.print()">打印</button>
+      <button class="btn btn-pri" onclick="closeDetail()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+const API = window.location.origin;
+
+/* ========== 基础工具 ========== */
+function nowFull(){
+  var d = new Date();
+  return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2);
+}
+setInterval(function(){ document.getElementById("clock").textContent = nowFull(); }, 1000);
+var toastTimer;
+function toast(msg){
+  var t = document.getElementById("toastEl");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+
+/* ========== 记录列表 ========== */
+var records = [];
+var tbRec = document.getElementById("tbRec");
+
+function renderRec(highlightFirst){
+  if(records.length === 0){
+    tbRec.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--ink-3);padding:24px">暂无记录 · 点击右上角【AI识别风险】开始</td></tr>';
+    return;
+  }
+  tbRec.innerHTML = records.map(function(r,i){
+    var chip = r.type==="深基坑" ? "type-chip" : "type-chip lift";
+    return '<tr'+(highlightFirst && i===0 ? ' class="row-in"' : '')+'>'
+      + '<td class="mono">'+r.no+'</td><td>'+r.proj+'</td>'
+      + '<td><span class="'+chip+'">'+r.type+'</span></td>'
+      + '<td>'+r.name+'</td><td>'+r.loc+'</td>'
+      + '<td class="mono">'+r.time+'</td>'
+      + '<td><div class="form-badges"><span class="fb t1">辨识表</span><span class="fb t2">JSA</span><span class="fb t3">应急预案</span></div></td>'
+      + '<td><button class="btn-view" data-i="'+i+'">查看三份表单</button></td>';
+  }).join("");
+  document.getElementById("stRec").textContent = records.length;
+  document.getElementById("stPlan").textContent = records.length;
+}
+function resetRecords(){
+  records = []; renderRec(false);
+  document.getElementById("stRec").textContent = "—";
+  document.getElementById("stPlan").textContent = "—";
+  document.getElementById("stMajor").textContent = "—";
+  document.getElementById("stHigh").textContent = "—";
+  toast("演示状态已重置");
+}
+renderRec(false);
+tbRec.addEventListener("click", function(e){
+  var b = e.target.closest(".btn-view"); if(!b) return;
+  openDetail(records[+b.getAttribute("data-i")]);
+});
+document.getElementById("btnReset").onclick = resetRecords;
+
+/* ========== 弹窗 ========== */
+var curTab = 1, curRec = null;
+function switchTab(n){
+  curTab = n;
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", +t.getAttribute("data-t")===n); });
+  document.querySelectorAll(".tabpane").forEach(function(p,i){ p.classList.toggle("show", i===n-1); });
+}
+function closeGen(){ document.getElementById("maskGen").classList.remove("show"); }
+function closeDetail(){ document.getElementById("maskDetail").classList.remove("show"); }
+document.getElementById("maskGen").addEventListener("click", function(e){ if(e.target===this) closeGen(); });
+document.getElementById("maskDetail").addEventListener("click", function(e){ if(e.target===this) closeDetail(); });
+document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ closeGen(); closeDetail(); } });
+document.getElementById("btnOpenGen").onclick = function(){
+  document.getElementById("genSteps").hidden = true;
+  document.getElementById("gsList").innerHTML = "";
+  var b = document.getElementById("btnStart");
+  b.disabled = false; b.textContent = "开始 AI 识别";
+  document.getElementById("btnCancel").disabled = false;
+  document.getElementById("maskGen").classList.add("show");
+};
+
+/* ========== AI 识别：调后端 API ========== */
+var GEN_STEPS = [
+  "解析作业输入信息（类型 / 环境 / 技术要求 / 机具设备）",
+  "匹配知识库：深基坑开挖方案（已收集 20 块知识块）",
+  "调用 AI Agent 推理生成 施工风险辨识表",
+  "调用 AI Agent 推理生成 作业前风险分析（JSA · LEC 法）",
+  "调用 AI Agent 推理生成 事故应急处置措施",
+  "后处理 · LEC 自动计算 · 兜底模板校验"
+];
+
+function startGen(){
+  var b = document.getElementById("btnStart");
+  b.disabled = true; b.innerHTML = '<span class="spinner"></span>AI 识别中…（调后端 API）';
+  document.getElementById("btnCancel").disabled = true;
+  var wrap = document.getElementById("genSteps");
+  wrap.hidden = false;
+  var list = document.getElementById("gsList");
+  list.innerHTML = GEN_STEPS.map(function(s,i){
+    return '<div class="gs" id="gs'+i+'"><span class="mk wait"></span><span>'+s+'</span></div>';
+  }).join("");
+  runSteps(0);
+}
+
+function runSteps(idx){
+  if(idx > 0){
+    var prev = document.getElementById("gs"+(idx-1));
+    prev.classList.add("done");
+    prev.querySelector(".mk").className = "mk ok"; prev.querySelector(".mk").textContent = "✓";
+  }
+  if(idx < GEN_STEPS.length){
+    var cur = document.getElementById("gs"+idx);
+    cur.classList.add("on");
+    cur.querySelector(".mk").className = "mk run";
+    if(idx < GEN_STEPS.length - 1){
+      setTimeout(function(){ runSteps(idx + 1); }, 400);
+    } else {
+      setTimeout(function(){ callAgent(); }, 400);
+    }
+  }
+}
+
+function callAgent(){
+  var equip = [];
+  document.querySelectorAll("#fEquip input:checked").forEach(function(c){ equip.push(c.value); });
+  var body = {
+    project: document.getElementById("fProj").value,
+    work_type: document.getElementById("fType").value,
+    work_name: document.getElementById("fName").value,
+    work_location: document.getElementById("fLoc").value,
+    environment: document.getElementById("fEnv").value,
+    depth: document.getElementById("fTech").value,
+    equipment: equip
+  };
+
+  fetch(API + "/api/agents/risk-identification/run", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).then(function(r){ return r.json(); })
+    .then(function(data){ finishGen(data.output, body); })
+    .catch(function(err){
+      toast("❌ 请求失败：" + err.message);
+      document.getElementById("btnStart").disabled = false;
+      document.getElementById("btnCancel").disabled = false;
+    });
+}
+
+function finishGen(output, input){
+  var name = input.work_name || "未命名作业";
+  var d = new Date();
+  var now = d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+  var rec = {
+    no:"FXSP-2026-1113-"+("0"+(records.length+4)).slice(-2),
+    proj:input.project,
+    type:input.work_type,
+    name:name,
+    loc:input.work_location || "—",
+    time:now,
+    _data: output
+  };
+  records.unshift(rec);
+  renderRec(true);
+
+  // 统计指标
+  var majorCount = 0, highCount = 0;
+  (output.risk_table || []).forEach(function(r){ if(r.hazard_level === "重大" || r.hazard_level === "重大危险源") majorCount++; });
+  (output.jsa_table || []).forEach(function(r){ if(r.lec_score >= 160) highCount++; });
+  document.getElementById("stMajor").textContent = majorCount;
+  document.getElementById("stHigh").textContent = highCount;
+
+  closeGen();
+  toast("✦ 识别完成：已生成 1 条记录，下挂 3 份表单");
+  setTimeout(function(){ openDetail(rec); }, 550);
+}
+
+/* ========== 详情弹窗渲染（真实后端数据） ========== */
+function openDetail(rec){
+  curRec = rec;
+  var data = rec._data || {};
+
+  document.getElementById("recLine").innerHTML =
+    '<span class="mono">'+rec.no+'</span><span>'+rec.name+'</span>'
+    + '<span class="type-chip">'+rec.type+'</span>'
+    + '<span style="color:var(--ink-3)">'+rec.time+'</span>';
+
+  // JSA info 头
+  document.getElementById("jsaProj").textContent = rec.proj;
+  document.getElementById("jsaDate").textContent = rec.time.split(" ")[0];
+  document.getElementById("jsaType").textContent = rec.type;
+  document.getElementById("jsaTask").textContent = rec.name + "：" + rec.type + "作业，含施工准备、作业实施、验收退场等全步骤风险分析。";
+  document.getElementById("docScope").textContent = rec.name;
+
+  // 风险辨识表
+  renderRiskTable(data.risk_table || []);
+  // JSA 表
+  renderJsaTable(data.jsa_table || []);
+  // 应急预案
+  renderEmergency(data.emergency_plan || "");
+
+  switchTab(1);
+  document.getElementById("maskDetail").classList.add("show");
+}
+
+function escapeHTML(s){ return (s||"").toString().replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+function renderRiskTable(rows){
+  var tb = document.getElementById("tbRisk");
+  if(rows.length === 0){ tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--ink-3);padding:24px">AI 未返回数据</td></tr>'; return; }
+  var lvCls = { "重大": "rlv major", "较大": "rlv big", "一般": "rlv mid", "重大危险源": "rlv major", "较大危险源": "rlv big", "一般危险源": "rlv mid" };
+  tb.innerHTML = rows.map(function(r, i){
+    var lv = r.hazard_level || "一般";
+    var cls = lvCls[lv] || "rlv mid";
+    var cause = (r.risk_cause || "").split(/[;；\n]/).filter(function(x){ return x.trim(); }).map(function(x){ return "<li>"+escapeHTML(x.trim())+"</li>"; }).join("") || "<li>—</li>";
+    var prev = (r.prevention || "").split(/[;；\n]/).filter(function(x){ return x.trim(); }).map(function(x){ return "<li>"+escapeHTML(x.trim())+"</li>"; }).join("") || "<li>—</li>";
+    return '<tr>'
+      + '<td>'+("0"+(r.seq || i+1)).slice(-2)+'</td>'
+      + '<td><b>'+escapeHTML(r.hazard_name)+'</b></td>'
+      + '<td><span class="'+cls+'">'+escapeHTML(lv)+'</span></td>'
+      + '<td class="wrap"><ul class="cause">'+cause+'</ul></td>'
+      + '<td class="wrap"><ul class="prev">'+prev+'</ul></td>'
+      + '</tr>';
+  }).join("");
+}
+
+function dLevel(d){
+  if(d>=160) return ["d-lv4","高度危险"];
+  if(d>=70)  return ["d-lv3","显著危险"];
+  if(d>=20)  return ["d-lv2","一般危险"];
+  return ["d-lv1","稍有危险"];
+}
+
+function renderJsaTable(rows){
+  var tb = document.getElementById("tbJsa");
+  if(rows.length === 0){ tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--ink-3);padding:24px">AI 未返回数据</td></tr>'; return; }
+  tb.innerHTML = rows.map(function(r){
+    var d = r.lec_score || ((r.likelihood||3) * (r.exposure||2) * (r.consequence||3));
+    var lv = dLevel(d);
+    var accept = r.remaining_risk_acceptable || (d<=9 ? "是" : "否");
+    return '<tr>'
+      + '<td class="wrap"><b>'+escapeHTML(r.work_step)+'</b></td>'
+      + '<td class="wrap">'+escapeHTML(r.hazard_factor)+'</td>'
+      + '<td class="num">'+r.likelihood+'</td>'
+      + '<td class="num">'+r.exposure+'</td>'
+      + '<td class="num">'+r.consequence+'</td>'
+      + '<td class="dv"><span class="d-badge '+lv[0]+'"><span class="n">'+d+'</span><span class="t">'+lv[1]+'</span></span></td>'
+      + '<td class="wrap">'+escapeHTML(r.existing_control)+'</td>'
+      + '<td class="wrap">'+escapeHTML(r.further_improvement)+'</td>'
+      + '<td style="text-align:center" class="'+(accept==="否"?"chg-yes":"chg-no")+'">'+accept+'</td>'
+      + '</tr>';
+  }).join("");
+}
+
+function renderEmergency(text){
+  var el = document.getElementById("docBody");
+  if(!text){ el.innerHTML = '<p style="color:var(--ink-3)">AI 未返回应急预案文本</p>'; return; }
+
+  // 按 \n 分段，识别"一、""二、"等大标题 和 (1)(2) 小标题
+  var lines = text.split(/\n/).filter(function(l){ return l.trim(); });
+  var html = "";
+  lines.forEach(function(line){
+    var t = line.trim();
+    if(/^[一二三四五六七八九十]+、/.test(t)){
+      html += '<h4>' + escapeHTML(t) + '</h4>';
+    } else if(/^\([0-9]+\)/.test(t)){
+      html += '<p class="sub">' + escapeHTML(t) + '</p>';
+    } else {
+      html += '<p>' + escapeHTML(t) + '</p>';
+    }
+  });
+  el.innerHTML = html;
+}
+</script>
+</body>
+</html>
