@@ -1,0 +1,11 @@
+{
+  "名称": "🔧 质量检查 Agent · 临时用电作业",
+  "用途": "演示用：AI 输入作业类型 → 自动生成 10+ 条安全检查项（√通过/×未通过/-不涉及）",
+  "使用方法": "粘到 Swagger 页面 /api/agents/quality-check/run 的 Request Body 里",
+  "输入": {
+    "project": "盐城LPG项目",
+    "work_type": "临时用电",
+    "work_name": "机房桥架安装及电缆敷设",
+    "work_plan_id": "ZYP-2026-1110-0049"
+  }
+}
