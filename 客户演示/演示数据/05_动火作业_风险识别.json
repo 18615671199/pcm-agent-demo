@@ -1,0 +1,12 @@
+{
+  "名称": "🧱 风险识别 Agent · 动火作业",
+  "使用方法": "打开 Swagger → POST /api/agents/risk-identification/run → Try it out → 粘贴 → Execute",
+  "输入": {
+    "project": "盐城LPG项目",
+    "work_type": "动火",
+    "work_name": "储罐区二级动火焊接作业",
+    "work_location": "3#储罐区南侧",
+    "environment": "储罐区存有液化气，周边有可燃气体动火点距1#储罐25m",
+    "depth": "—"
+  }
+}
