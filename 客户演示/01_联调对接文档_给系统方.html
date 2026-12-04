@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>PCM Agent Demo · 联调对接文档（给系统方）</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6fa;color:#1f2d3d;padding:32px 16px;line-height:1.9}
+.wrap{max-width:920px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08);overflow:hidden}
+.cover{background:linear-gradient(135deg,#0c2237,#1b5cb8);color:#fff;padding:32px 40px}
+.cover h1{font-size:20px;margin-bottom:6px}
+.cover .sub{color:rgba(255,255,255,.8);font-size:13px}
+.cover .info{margin-top:14px;font-size:12px;color:rgba(255,255,255,.75)}
+.cover .info span{margin-right:16px}
+.sec{padding:24px 40px;border-bottom:1px solid #eef1f6}
+.sec:last-child{border-bottom:none}
+.sec h2{font-size:15px;color:#0c2237;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #1b5cb8;display:flex;align-items:center;gap:10px}
+.sec h2 .n{background:#1b5cb8;color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.sec h3{font-size:13px;color:#11304f;margin:14px 0 6px}
+p,li{font-size:13px;color:#1f2d3d}
+ul{padding-left:20px;margin-top:4px}
+li{margin:2px 0}
+code{background:#f0f2f5;color:#c41a4a;padding:1px 6px;border-radius:4px;font-size:12px;font-family:"Consolas","Bahnschrift",monospace}
+pre{background:#0c2237;color:#d8e7f9;padding:14px 16px;border-radius:8px;font-size:12px;overflow-x:auto;margin-top:8px;font-family:"Consolas","Bahnschrift",monospace;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+th,td{border:1px solid #e3e9f1;padding:8px 12px;text-align:left}
+th{background:#0c2237;color:#fff;font-size:11.5px;font-weight:600}
+tr:nth-child(even) td{background:#fafbfd}
+.warn{background:#fdf3e3;border-left:4px solid #e07b0a;padding:10px 14px;border-radius:0 8px 8px 0;font-size:12.5px;color:#8a5a00;margin-top:10px}
+.good{background:#e8f6ee;border-left:4px solid #189a46;padding:10px 14px;border-radius:0 8px 8px 0;font-size:12.5px;color:#0f6a30;margin-top:10px}
+.info-box{background:#eaf2fc;border-left:4px solid #1b5cb8;padding:10px 14px;border-radius:0 8px 8px 0;font-size:12.5px;color:#0f4a8a;margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.url{background:#1b5cb8;color:#fff;padding:10px 14px;border-radius:8px;font-family:"Consolas","Bahnschrift",monospace;font-size:12.5px;margin:6px 0;word-break:break-all}
+.todo{display:flex;gap:8px;margin:4px 0}
+.todo .c{flex-shrink:0;color:#189a46;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="cover">
+  <h1>🤝 PCM Agent Demo · 联调对接文档</h1>
+  <div class="sub">管道项目施工安全管理 · AI 风险识别 Agent + AI 质量检查 Agent</div>
+  <div class="info">
+    <span>📅 2026-11-17</span>
+    <span>🧱 Agent 数量：2</span>
+    <span>🔗 对接方式：iframe 嵌入 / API 调用 双支持</span>
+    <span>⏱️ 联调预计：1-2 天</span>
+  </div>
+</div>
+
+<!-- ============ 0. 快速入口 ============ -->
+<div class="sec">
+  <h2><span class="n">0</span>快速入口（直接点）</h2>
+  <div class="info-box">
+    🔗 <b>AI Agent 后端 API（Swagger 交互式文档）</b>
+    <div class="url">https://hopeful-creativity-production-25e922e6.up.railway.app/docs</div>
+    <div style="font-size:12px;color:#0f4a8a;margin-top:4px">→ 进去后点 POST /api/agents/risk-identification/run → Try it out → 粘贴 → Execute 即可看到 AI 返回结果</div>
+  </div>
+  <div class="info-box">
+    🔗 <b>完整系统演示页（两个 Agent）</b>
+    <div class="url">https://hopeful-creativity-production-25e922e6.up.railway.app/embed.html</div>
+    <div style="font-size:12px;color:#0f4a8a;margin-top:4px">→ 默认显示风险识别，点顶部 Tab 切换质量检查。iframe 嵌入的就是这个页面</div>
+  </div>
+  <div class="info-box">
+    🔗 <b>健康检查</b>
+    <div class="url">https://hopeful-creativity-production-25e922e6.up.railway.app/api/health</div>
+    <div style="font-size:12px;color:#0f4a8a;margin-top:4px">→ 浏览器打开看到 {"status":"ok"} 就是后端在线</div>
+  </div>
+</div>
+
+<!-- ============ 1. 两个 Agent 是什么 ============ -->
+<div class="sec">
+  <h2><span class="n">1</span>两个 Agent 做什么（会议纪要确认）</h2>
+  <table>
+    <tr><th style="width:18%">#</th><th style="width:22%">Agent</th><th style="width:30%">输入</th><th style="width:30%">AI 输出</th></tr>
+    <tr><td>1</td><td><b>🧱 风险识别</b></td><td>项目 + 作业类型 + 作业名称 + 环境</td><td>① 风险辨识表（5 列）<br>② JSA LEC 法 10 列（D 值自动算）<br>③ 应急预案文本</td></tr>
+    <tr><td>2</td><td><b>🔧 质量检查</b></td><td>项目 + 作业类型 + 作业票/方案 ID</td><td>作业检查表（10+ 项）<br>✅通过 / ❌未通过 / ⚪不涉及</td></tr>
+  </table>
+  <div class="good">
+    ✅ 两个 Agent <b>互不联动</b>，各管各的。隐患监督由系统方自己开发。（会议纪要原话）
+  </div>
+</div>
+
+<!-- ============ 2. 对接方式 ============ -->
+<div class="sec">
+  <h2><span class="n">2</span>两种对接方式（任选，推荐 A）</h2>
+
+  <h3>方式 A：iframe 嵌入（推荐，一行代码）</h3>
+  <div class="info-box">
+    <b>✅ 系统方李康已确认用这个方式</b> — 系统方前端 iframe 嵌入我们的 embed.html 页面，里面完整实现了"AI识别风险"弹窗 → 步骤条动画 → 三张表 Tab 渲染 → 下载按钮。
+  </div>
+  <pre>&lt;iframe 
+  src="https://hopeful-creativity-production-25e922e6.up.railway.app/embed.html"
+  width="100%" height="900"
+  style="border:none;border-radius:8px"&gt;
+&lt;/iframe&gt;</pre>
+  <ul style="margin-top:8px">
+    <li>系统方 <b>不需要写任何后端代码</b>，点按钮调 API 全是我们的 embed.html 做的</li>
+    <li>UI 风格按 Ant Design 参考，后续可以微调对齐系统方 antd 组件库</li>
+    <li>iframe 页面里的"AI识别风险"按钮已经绑定真实 API，弹窗预填了示例参数</li>
+  </ul>
+
+  <h3>方式 B：系统方自己调 API（如果系统方想自己渲染页面）</h3>
+  <p style="font-size:12.5px;color:#5a6b7f;margin-top:4px">系统方前端自己调后端 API，拿到 JSON 结果后自己渲染。两个 API 地址：</p>
+  <pre>// 风险识别 Agent
+POST https://hopeful-creativity-production-25e922e6.up.railway.app/api/agents/risk-identification/run
+Content-Type: application/json
+
+// 质量检查 Agent
+POST https://hopeful-creativity-production-25e922e6.up.railway.app/api/agents/quality-check/run
+Content-Type: application/json</pre>
+</div>
+
+<!-- ============ 3. API 详细 ============ -->
+<div class="sec">
+  <h2><span class="n">3</span>API 接口详细（两种 Agent）</h2>
+
+  <h3>🧱 API 1：风险识别 Agent</h3>
+  <table>
+    <tr><th>项</th><th>值</th></tr>
+    <tr><td><b>方法</b></td><td>POST</td></tr>
+    <tr><td><b>路径</b></td><td>/api/agents/risk-identification/run</td></tr>
+    <tr><td><b>请求体</b></td><td>JSON（见下方）</td></tr>
+    <tr><td><b>响应体</b></td><td>JSON（见下方）</td></tr>
+    <tr><td><b>耗时</b></td><td>15-30 秒（AI 推理）</td></tr>
+  </table>
+
+  <div style="font-size:12.5px;color:#5a6b7f;margin-top:12px;font-weight:600">请求体：</div>
+  <pre>{
+  "project": "昌吉高新区配气站-呼图壁母站高压管道项目",   // 必填：项目名称
+  "work_type": "深基坑",                                    // 必填：作业类型（见下方枚举）
+  "work_name": "高压管道穿越基坑开挖作业",                   // 必填：作业名称
+  "work_location": "K3+500 桩号处",                         // 必填：作业位置
+  "environment": "毗邻天然气高压管道，地下水位较高",           // 可选：周边环境描述
+  "depth": "20"                                             // 可选：深度/尺寸等技术参数
+}</pre>
+
+  <div style="font-size:12.5px;color:#5a6b7f;margin-top:12px;font-weight:600">作业类型枚举（11 种）：</div>
+  <div style="font-size:12.5px;background:#f5f7fa;padding:10px 14px;border-radius:8px;margin-top:6px">
+    动火 | 深基坑 | 高大模板 | 管线打开 | 吊装 | 临时用电 | 动土 | 沟下 | 高处 | 受限空间
+  </div>
+
+  <div style="font-size:12.5px;color:#5a6b7f;margin-top:12px;font-weight:600">响应体（后端自动 LEC 计算 + 兜底校验）：</div>
+  <pre>{
+  "output": {
+    "risk_table": [                              // ← Tab 1：风险辨识表
+      {
+        "seq": 1,
+        "hazard_name": "深基坑坍塌",
+        "hazard_level": "重大",                  // 重大/较大/一般
+        "risk_cause": "边坡坡度不足；地下水渗漏...",
+        "prevention": "边坡支护；降水..."
+      }
+    ],
+    "jsa_table": [                               // ← Tab 2：JSA LEC 法 10 列
+      {
+        "seq": 1,
+        "work_step": "基坑开挖",
+        "hazard_factor": "边坡坍塌风险",
+        "likelihood": 4,                        // L 1-5
+        "exposure": 3,                          // E 1-5
+        "consequence": 5,                       // C 1-5
+        "lec_score": 60,                        // D = L×E×C（后端自动算）
+        "risk_level": "高度危险",                // 后端自动判定
+        "existing_control": "边坡支护已做",
+        "further_improvement": "增加位移监测点",
+        "remaining_risk_acceptable": "否"
+      }
+    ],
+    "emergency_plan": "一、预防措施...二、应急响应...",   // ← Tab 3：应急预案
+    "generated_by": "PCM作业数据 × 安全规则库"
+  },
+  "trace": {                                     // ← Agent 可观测性
+    "thinking": ["解析输入", "检索知识库", "..."],
+    "steps": [...]
+  }
+}</pre>
+
+  <h3>🔧 API 2：质量检查 Agent</h3>
+  <table>
+    <tr><th>项</th><th>值</th></tr>
+    <tr><td><b>方法</b></td><td>POST</td></tr>
+    <tr><td><b>路径</b></td><td>/api/agents/quality-check/run</td></tr>
+    <tr><td><b>耗时</b></td><td>10-20 秒</td></tr>
+  </table>
+
+  <div style="font-size:12.5px;color:#5a6b7f;margin-top:12px;font-weight:600">请求体：</div>
+  <pre>{
+  "project": "盐城LPG项目",
+  "work_type": "临时用电",
+  "work_name": "机房桥架安装及电缆敷设",
+  "work_plan_id": "ZYP-2026-1110-0049"          // 可选：作业票/方案 ID
+}</pre>
+
+  <div style="font-size:12.5px;color:#5a6b7f;margin-top:12px;font-weight:600">响应体：</div>
+  <pre>{
+  "output": {
+    "checklist": [
+      {
+        "seq": 1,
+        "item": "30米以上高处作业配备通信工具",
+        "result": "√",                          // √ 通过 / × 未通过 / - 不涉及
+        "remark": "作业人员已配备对讲机"
+      }
+    ],
+    "conforming_items": 10,
+    "non_conforming_items": 1,
+    "not_applicable_items": 0,
+    "pass_rate": 91,
+    "suggestions": ["建议增加高处作业培训频次"],
+    "generated_by": "PCM作业数据 × 安全规则库"
+  }
+}</pre>
+</div>
+
+<!-- ============ 4. 演示数据 ============ -->
+<div class="sec">
+  <h2><span class="n">4</span>演示数据（Swagger 可直接粘贴测试）</h2>
+
+  <h3>🧱 风险识别 · 深基坑开挖（推荐首选）</h3>
+  <pre>{
+  "project": "昌吉高新区配气站-呼图壁母站高压管道项目",
+  "work_type": "深基坑",
+  "work_name": "高压管道穿越基坑开挖作业",
+  "work_location": "K3+500 桩号处",
+  "environment": "毗邻天然气高压管道，地下水位较高，周边有沉降敏感建筑",
+  "depth": "20"
+}</pre>
+
+  <h3>🧱 风险识别 · 动火作业</h3>
+  <pre>{
+  "project": "盐城LPG项目",
+  "work_type": "动火",
+  "work_name": "储罐区二级动火焊接作业",
+  "work_location": "3#储罐区南侧",
+  "environment": "储罐区存有液化气，周边有可燃气体",
+  "depth": "—"
+}</pre>
+
+  <h3>🔧 质量检查 · 临时用电（推荐首选）</h3>
+  <pre>{
+  "project": "盐城LPG项目",
+  "work_type": "临时用电",
+  "work_name": "机房桥架安装及电缆敷设",
+  "work_plan_id": "ZYP-2026-1110-0049"
+}</pre>
+</div>
+
+<!-- ============ 5. 联调 TODO ============ -->
+<div class="sec">
+  <h2><span class="n">5</span>联调 TODO 清单（双方分工）</h2>
+  <table>
+    <tr><th style="width:6%">#</th><th style="width:34%">任务</th><th style="width:18%">负责方</th><th style="width:12%">优先级</th><th style="width:30%">完成标准</th></tr>
+    <tr><td>1</td><td>Swagger 测试 AI 输出质量</td><td>系统方</td><td>🔴 P0</td><td>2 个 API 都返回合理数据</td></tr>
+    <tr><td>2</td><td>AI 输出质量 OK？有无需迭代调整？</td><td>双方</td><td>🔴 P0</td><td>系统方确认输出可以用</td></tr>
+    <tr><td>3</td><td>iframe 嵌入 embed.html 到系统方页面</td><td>系统方</td><td>🔴 P0</td><td>点按钮能调 API → 看到结果</td></tr>
+    <tr><td>4</td><td>质量检查 Agent 原型对齐</td><td>双方</td><td>🟡 P1</td><td>检查表字段/格式和系统方原型一致</td></tr>
+    <tr><td>5</td><td>UI 风格微调（antd 对齐）</td><td>我们</td><td>🟢 P2</td><td>embed.html 加 .ant- class</td></tr>
+    <tr><td>6</td><td>正式环境部署（阿里云/内网）</td><td>双方</td><td>🟡 P1</td><td>不再用 Railway 临时 URL</td></tr>
+  </table>
+  <div class="good">
+    ✅ <b>里程碑：</b>Swagger 测试通过 → iframe 嵌入跑通 → 双方签字确认 → 完成联调
+  </div>
+</div>
+
+<!-- ============ 6. 联系方式 ============ -->
+<div class="sec">
+  <h2><span class="n">6</span>问题反馈</h2>
+  <div class="info-box">
+    <b>API 问题？</b>Swagger 页面点 Execute 返回什么就贴什么（状态码 + 响应体）<br>
+    <b>AI 输出问题？</b>贴 Agent 输出的 JSON + 系统方原型截图对比<br>
+    <b>iframe 问题？</b>浏览器控制台（F12）报错信息贴出来
+  </div>
+</div>
+
+</div>
+</body>
+</html>
