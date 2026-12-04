@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>PCM Agent Demo · 服务器及中科睿智 MaaS 资源申请说明</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:#f4f6fa;color:#1f2d3d;padding:40px 20px;line-height:1.9}
+.wrap{max-width:960px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08);overflow:hidden}
+.cover{background:linear-gradient(135deg,#0c2237,#1b5cb8);color:#fff;padding:40px 48px}
+.cover h1{font-size:24px;margin-bottom:10px}
+.cover .sub{color:rgba(255,255,255,.85);font-size:14px;margin-bottom:24px}
+.meta{display:flex;gap:24px;flex-wrap:wrap;font-size:12.5px;color:rgba(255,255,255,.75)}
+.meta span b{color:#ffe4a1;font-weight:600}
+.sec{padding:28px 48px;border-bottom:1px solid #eef1f6}
+.sec:last-child{border-bottom:none}
+.sec h2{font-size:17px;color:#0c2237;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.sec h2 .badge{font-size:11px;padding:3px 12px;border-radius:99px;background:#1b5cb8;color:#fff;font-weight:600;letter-spacing:1px}
+.sec h3{font-size:14px;color:#11304f;margin:18px 0 10px;padding-left:10px;border-left:3px solid #1b5cb8}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:#f5f7fa;border-radius:10px;padding:16px 18px;border:1px solid #edf1f6}
+.card h4{font-size:13px;color:#0c2237;margin-bottom:6px}
+.card p,.card li{font-size:12.5px;color:#5a6b7f}
+.card ul{padding-left:18px;margin-top:4px}
+.card li{margin:2px 0}
+.spec{display:grid;grid-template-columns:220px 1fr;gap:10px 14px;margin-top:8px;font-size:13px}
+.spec .k{color:#5a6b7f;font-weight:600;background:#f5f7fa;padding:6px 12px;border-radius:6px}
+.spec .v{color:#1f2d3d;background:#fff;border:1px solid #edf1f6;padding:6px 12px;border-radius:6px;font-family:"Consolas","Bahnschrift",monospace;font-size:12.5px}
+.badge-tag{display:inline-block;font-size:11px;padding:2px 10px;border-radius:99px;font-weight:700;margin-right:6px}
+.badge-tag.must{background:#fdedee;color:#d93843;border:1px solid #f5c9cc}
+.badge-tag.rec{background:#e8f6ee;color:#189a46;border:1px solid #b7eb8f}
+.badge-tag.opt{background:#fdf3e3;color:#e07b0a;border:1px solid #f3dcbc}
+.badge-tag.done{background:#e8f6ee;color:#0f6a30;border:1px solid #b7eb8f}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.tbl th,.tbl td{border:1px solid #e3e9f1;padding:8px 12px;text-align:left}
+.tbl th{background:#0c2237;color:#fff;font-size:11.5px;font-weight:600}
+.tbl td:nth-child(1){font-weight:700;color:#0c2237}
+.url{font-family:"Consolas","Bahnschrift",monospace;background:#1b5cb8;color:#fff;padding:10px 14px;border-radius:8px;font-size:12.5px;margin:8px 0;word-break:break-all}
+.warn{background:#fdf3e3;border-left:4px solid #e07b0a;padding:12px 16px;border-radius:0 8px 8px 0;font-size:13px;color:#8a5a00;margin-top:14px}
+.good{background:#e8f6ee;border-left:4px solid #189a46;padding:12px 16px;border-radius:0 8px 8px 0;font-size:13px;color:#0f6a30;margin-top:14px}
+code{background:#f0f2f5;color:#c41a4a;padding:1px 6px;border-radius:4px;font-size:12px;font-family:"Consolas","Bahnschrift",monospace}
+.done-big{background:#e8f6ee;border:2px solid #189a46;border-radius:12px;padding:18px 24px;margin:14px 0}
+.done-big h3{color:#0f6a30;font-size:15px;margin-bottom:10px;border:none;padding:0}
+.done-big .key-box{background:#0c2237;color:#d8e7f9;padding:10px 14px;border-radius:8px;font-family:"Consolas","Bahnschrift",monospace;font-size:12.5px;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="cover">
+  <h1>📋 PCM Agent Demo · 资源申请说明</h1>
+  <div class="sub">管道项目施工安全管理 AI Agent · 2 Agent 独立运行 · 只需申请服务器 · 中科睿智 MaaS Key 已拿到 ✅</div>
+  <div class="meta">
+    <span>📅 <b>更新日期</b>：2026-11-18</span>
+    <span>🖥️ <b>待申请</b>：仅服务器</span>
+    <span>🔑 <b>MaaS Key</b>：已拿到 ✅</span>
+    <span>📧 <b>用途</b>：AI Agent 后端 + 知识库 RAG 推理</span>
+  </div>
+</div>
+
+<!-- ====== 一、服务器资源（唯一待申请项） ====== -->
+<div class="sec">
+  <h2><span class="badge">一</span>服务器资源申请（唯一还需要运维提供的）</h2>
+
+  <h3>🖥️ 方案 A：阿里云 ECS 云服务器（推荐，国内访问快）</h3>
+  <div class="spec">
+    <div class="k">实例规格</div><div class="v">ecs.g6.large（2 vCPU · 4 GiB）<span class="badge-tag must">必须</span></div>
+    <div class="k">推荐规格</div><div class="v">ecs.g6.xlarge（4 vCPU · 8 GiB）<span class="badge-tag rec">推荐</span></div>
+    <div class="k">可用区</div><div class="v">华北2（北京）/ 华东1（杭州）/ 华东2（上海）</div>
+    <div class="k">操作系统</div><div class="v">Ubuntu 22.04 LTS 或 CentOS 7.9 / Rocky Linux 9</div>
+    <div class="k">系统盘</div><div class="v">40 GiB 高效云盘（SSD）</div>
+    <div class="k">数据盘</div><div class="v">40 GiB 高效云盘（存储知识库 PDF + SQLite 数据库）</div>
+    <div class="k">带宽</div><div class="v">5 Mbps 公网带宽（按量计费 / 包年包月均可）</div>
+    <div class="k">端口开放</div><div class="v">80（HTTP） / 443（HTTPS） / 8080（后端 API）</div>
+    <div class="k">预计费用</div><div class="v">ecs.g6.large ≈ ¥0.60/小时 ≈ ¥430/月（按量）；包年包月更优惠</div>
+  </div>
+
+  <h3>🐳 方案 B：Docker + 已有服务器（公司已有服务器则零成本）</h3>
+  <div class="spec">
+    <div class="k">已有服务器</div><div class="v">任意 Linux 服务器（2C4G 及以上）</div>
+    <div class="k">安装要求</div><div class="v">Docker 24.x + Docker Compose v2</div>
+    <div class="k">磁盘空间</div><div class="v">≥ 15 GiB 可用空间</div>
+    <div class="k">Python 版本</div><div class="v">Python 3.10+（Docker 镜像已打包，无需单独装）</div>
+  </div>
+
+  <h3>📊 服务器资源消耗预估</h3>
+  <table class="tbl">
+    <tr><th>资源</th><th>空闲时</th><th>单次 Agent 推理峰值</th><th>说明</th></tr>
+    <tr><td>CPU</td><td>5-10%</td><td>30-50%（1 并发）</td><td>主要是 LLM 推理时的网络等待，CPU 不重</td></tr>
+    <tr><td>内存</td><td>300-400 MB</td><td>500-700 MB</td><td>FastAPI + SQLite + 向量库</td></tr>
+    <tr><td>磁盘</td><td>~500 MB</td><td>增长缓慢</td><td>知识库 PDF + SQLite + 日志</td></tr>
+    <tr><td>网络</td><td>低</td><td>主要出站到 MaaS 内网</td><td>每次请求 ~10-50 KB 入，~2-10 KB 出</td></tr>
+  </table>
+
+  <div class="good">
+    ✅ <b>为什么 2C4G 够用？</b> 后端是 FastAPI 轻量框架，知识库用 SQLite + FastEmbed（本地向量库），LLM 推理全靠中科睿智 MaaS API 内网调用，服务器只做编排和 IO。
+  </div>
+
+  <div class="warn">
+    ⚠️ <b>不需要 GPU！</b> Agent 的 LLM 调用全部走中科睿智 MaaS API，服务器只跑后端代码 + 知识库向量索引，不需要 GPU 算力。
+  </div>
+</div>
+
+<!-- ====== 二、大模型资源（已搞定） ====== -->
+<div class="sec">
+  <h2><span class="badge">二</span>大模型接口（✅ 已搞定，不需要运维再申请）</h2>
+
+  <div class="done-big">
+    <h3>🎉 已拿到：中科睿智 MaaS 私有化大模型 Key</h3>
+    <div style="font-size:12.5px;color:#5a6b7f;margin-bottom:8px">我们自己从公司 IT 拿到的私有 Key，部署时直接传给 Docker 容器即可。</div>
+    <table class="tbl" style="margin-top:8px">
+      <tr><th style="width:18%">配置项</th><th>值</th></tr>
+      <tr><td><b>API Key</b>（已拿到）</td><td class="key-box">sk_CqEISTTmvJ0P-ejDwmzq5jAlTuiKoRX3JDyaaX-OMCQ</td></tr>
+      <tr><td><b>模型名称</b></td><td><code>qwen3.7-plus</code>（已部署在 MaaS 上）</td></tr>
+      <tr><td><b>API Endpoint</b></td><td class="url">https://maas.test.zhongshuruizhi.com:8443/v1/chat/completions</td></tr>
+      <tr><td><b>内网 IP</b></td><td><code>192.168.192.124</code>（已通过 nslookup 验证）</td></tr>
+      <tr><td><b>DNS 名</b></td><td><code>maas.test.zhongshuruizhi.com</code>（公司内网 DNS ns1.zhongshuruizhi.com 解析）</td></tr>
+      <tr><td><b>端口</b></td><td><code>8443</code>（HTTPS，内网自签证书）</td></tr>
+    </table>
+  </div>
+
+  <div class="info-box" style="background:#eaf2fc;border-left:4px solid #1b5cb8;padding:12px 16px;border-radius:0 8px 8px 0;font-size:12.5px;color:#0f4a8a;margin-top:14px">
+    💡 <b>为什么走 MaaS 而不是阿里云百炼？</b><br>
+    • 内网调用零公网带宽消耗，延迟更低<br>
+    • 公司统一管控，合规无风险<br>
+    • 不需要我们自己付费（公司账号）<br>
+    • 后端代码已适配三种 Provider（中科睿智 / 阿里云 / 智谱），MaaS 是首选
+  </div>
+
+  <h3>🔌 服务器 MaaS 连通性要求（运维必须确认）</h3>
+  <div class="warn">
+    ⚠️ 服务器 <b>必须</b>能访问公司内网 MaaS。拿到服务器后第一步先验证：
+<pre style="margin-top:6px"><span class="cmt"># 1. DNS 解析</span>
+nslookup maas.test.zhongshuruizhi.com
+<span class="cmt"># → 应该返回 192.168.192.124 ✅</span>
+
+<span class="cmt"># 2. 端口连通（8443 HTTPS，内网自签证书加 -k 跳过）</span>
+curl -k https://maas.test.zhongshuruizhi.com:8443/v1/models
+<span class="cmt"># → 返回模型列表 ✅  或  HTTP 401（Key 错但网络通）✅</span>
+<span class="cmt"># → Connection refused / timeout ❌  找网络运维打通</span></pre>
+  </div>
+
+  <h3>🔄 兜底：阿里云百炼 + 智谱（不用申请，已有免费 Key）</h3>
+  <table class="tbl">
+    <tr><th>Provider</th><th>API Endpoint</th><th>环境变量</th><th>说明</th></tr>
+    <tr><td><b>🥇 中科睿智 MaaS</b>（首选）</td><td>https://maas.test.zhongshuruizhi.com:8443/v1/chat/completions</td><td>ZHONGSHUIRUIZHI_API_KEY</td><td>公司私有化，内网调用，<b>已拿到 Key</b></td></tr>
+    <tr><td>🥈 阿里云百炼 DashScope</td><td>https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions</td><td>DASHSCOPE_API_KEY</td><td>公网兜底，后端已适配，有需要再申请</td></tr>
+    <tr><td>🥉 智谱 ZhipuAI</td><td>https://open.bigmodel.cn/api/paas/v4/chat/completions</td><td>ZHIPU_API_KEY</td><td>公网兜底，<b>已有免费 Key</b></td></tr>
+  </table>
+</div>
+
+<!-- ====== 三、域名 + HTTPS ====== -->
+<div class="sec">
+  <h2><span class="badge">三</span>可选：域名 + HTTPS 证书</h2>
+  <div class="grid2">
+    <div class="card">
+      <h4>🌐 域名（可选）</h4>
+      <p>正式环境建议绑定公司域名，如 <code>pcm-agent.company.com</code></p>
+      <ul>
+        <li>阿里云域名服务：¥40-70/年</li>
+        <li>已申请域名的话加一条 A 记录指向 ECS 公网 IP</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>🔒 HTTPS 证书（推荐）</h4>
+      <p>Let's Encrypt 免费证书，或阿里云 SSL 证书</p>
+      <ul>
+        <li>certbot 自动申请 + 续期（免费）</li>
+        <li>阿里云免费 DV 证书（90 天）</li>
+        <li>Nginx 反向代理配置</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 四、快速部署方式 ====== -->
+<div class="sec">
+  <h2><span class="badge">四</span>拿到服务器后的快速部署（给运维/同事参考）</h2>
+
+  <h3>🐳 Docker 一键部署（推荐）</h3>
+  <pre style="background:#0c2237;color:#d8e7f9;padding:16px;border-radius:10px;font-size:12.5px;overflow-x:auto;margin-top:8px">
+<span class="cmt"># 1. 验证 MaaS 连通（必须先做！）</span>
+curl -k https://maas.test.zhongshuruizhi.com:8443/v1/models
+<span class="cmt"># → 返回模型列表 或 HTTP 401 都是通的</span>
+
+<span class="cmt"># 2. 拉取代码（或上传我们给的 zip）</span>
+git clone <repo-url> pcm-agent-demo
+cd pcm-agent-demo
+
+<span class="cmt"># 3. Docker 构建</span>
+docker build -t pcm-agent .
+
+<span class="cmt"># 4. 启动容器（MaaS Key 已在本地 .env 文件里）</span>
+docker run -d --name pcm-agent -p 8080:8080 \
+  -e ZHONGSHUIRUIZHI_API_KEY=sk_CqEISTTmvJ0P-ejDwmzq5jAlTuiKoRX3JDyaaX-OMCQ \
+  -e LLM_PROVIDER=zhongshuiruizhi \
+  -e LLM_MODEL=qwen3.7-plus \
+  -e DB_PATH=/app/data/pcm.db \
+  -v /data/pcm:/app/data \
+  --restart=always \
+  pcm-agent
+
+<span class="cmt"># 5. 验证</span>
+curl http://服务器IP:8080/api/health
+<span class="cmt"># → {"status":"ok","version":"1.0.0"}</span>
+
+<span class="cmt"># 6. 测 AI Agent（真调 MaaS）</span>
+curl -X POST http://服务器IP:8080/api/agents/risk-identification/run \
+  -H "Content-Type: application/json" \
+  -d '{"project":"测试项目","work_type":"深基坑","work_name":"测试作业","work_location":"测试位置"}'
+  </pre>
+
+  <h3>🔄 切换大模型（不换服务器，改环境变量就行）</h3>
+  <div style="font-size:13px;background:#f5f7fa;padding:12px 16px;border-radius:8px;margin-top:8px">
+    后端支持 <b>三 Provider</b>，只需改三个环境变量：<br>
+    <code>LLM_PROVIDER=zhongshuiruizhi</code> → 中科睿智 MaaS（首选，公司内网）<br>
+    <code>LLM_PROVIDER=dashscope</code> → 阿里云百炼（公网兜底）<br>
+    <code>LLM_PROVIDER=zhipu</code> → 智谱 GLM（公网兜底）<br>
+    重启容器即生效，不用改代码。
+  </div>
+</div>
+
+<!-- ====== 五、资源清单汇总 ====== -->
+<div class="sec">
+  <h2><span class="badge">五</span>资源清单汇总（Copy 到运维工单）</h2>
+
+  <h3>🖥️ 必须申请（不申请跑不了）</h3>
+  <table class="tbl">
+    <tr><th>#</th><th>资源项</th><th>规格</th><th>数量</th><th>备注</th></tr>
+    <tr><td>1</td><td><b>Linux 服务器（x86_64）</b></td><td><b>2 vCPU · 4 GiB · 40GB SSD · 5Mbps 带宽</b></td><td>1 台</td><td>Ubuntu 22.04 / CentOS 7.9 / Rocky Linux 9 均可</td></tr>
+    <tr><td>2</td><td><b>内网 MaaS 连通</b></td><td><b>出站 8443 端口 + DNS 解析</b></td><td>—</td><td>服务器必须能访问 maas.test.zhongshuruizhi.com:8443（192.168.192.124）</td></tr>
+  </table>
+
+  <h3>👍 推荐申请（更好体验）</h3>
+  <table class="tbl">
+    <tr><th>#</th><th>资源项</th><th>规格</th><th>数量</th><th>备注</th></tr>
+    <tr><td>1</td><td>服务器升级</td><td>4 vCPU · 8 GiB · 80GB SSD</td><td>1 台</td><td>同时跑多 Agent 更稳</td></tr>
+    <tr><td>2</td><td>数据盘</td><td>40 GiB SSD</td><td>1 块</td><td>存知识库 PDF + SQLite</td></tr>
+  </table>
+
+  <h3>🎁 可选申请（锦上添花）</h3>
+  <table class="tbl">
+    <tr><th>#</th><th>资源项</th><th>规格</th><th>备注</th></tr>
+    <tr><td>1</td><td>公司域名 + HTTPS</td><td>pcm-agent.company.com</td><td>更正式，浏览器绿色安全锁</td></tr>
+    <tr><td>2</td><td>SLB 负载均衡</td><td>按需</td><td>后期多实例部署时用</td></tr>
+  </table>
+
+  <h3 style="color:#0f6a30">✅ 已搞定（<b>不需要运维申请</b>）</h3>
+  <table class="tbl">
+    <tr><th>#</th><th>资源项</th><th>状态</th><th>说明</th></tr>
+    <tr><td>1</td><td>大模型 API Key</td><td><b>✅ 已拿到</b></td><td>中科睿智 MaaS 私有 Key，部署时直接传</td></tr>
+    <tr><td>2</td><td>模型名称</td><td><b>✅ 已确认</b></td><td>qwen3.7-plus（MaaS 上已部署）</td></tr>
+    <tr><td>3</td><td>后端代码</td><td><b>✅ 已适配</b></td><td>三 Provider 自动切换逻辑已实现</td></tr>
+  </table>
+</div>
+
+<!-- ====== 六、当前 Demo 状态 ====== -->
+<div class="sec">
+  <h2><span class="badge">六</span>当前 Demo 运行状态</h2>
+  <div class="grid2">
+    <div class="card good" style="background:#e8f6ee;border-color:#b7eb8f">
+      <h4 style="color:#0f6a30">✅ Railway 临时部署（目前在用）</h4>
+      <p>免费 tier，512MB RAM，每月 750 小时</p>
+      <div class="url" style="font-size:12px">https://hopeful-creativity-production-25e922e6.up.railway.app</div>
+      <p style="font-size:12px;color:#0f6a30;margin-top:6px">⚠️ Railway 美西公网节点 <b>无法访问公司内网 MaaS</b>，AI 接口会超时。<br><b>迁到公司服务器后才能真正用 MaaS。</b></p>
+    </div>
+    <div class="card" style="background:#f5f7fa;border-color:#edf1f6">
+      <h4>🖥️ 本地电脑测试</h4>
+      <p>开发联调用，本机已连公司内网，可以直连 MaaS</p>
+      <ul>
+        <li>本地启动：<code>uvicorn backend.main:app --host 0.0.0.0 --port 8000</code></li>
+        <li>前端：浏览器打开 embed.html</li>
+        <li>已验证 <code>maas.test.zhongshuruizhi.com → 192.168.192.124</code> ✅</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
