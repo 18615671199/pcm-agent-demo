@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>PCM Agent Demo · 公司自有服务器资源需求清单</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6fa;color:#1f2d3d;padding:36px 16px;line-height:1.9}
+.wrap{max-width:920px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.08);overflow:hidden}
+.cover{background:linear-gradient(135deg,#0c2237,#11304f);color:#fff;padding:36px 44px}
+.cover h1{font-size:22px;margin-bottom:6px}
+.cover p{color:rgba(255,255,255,.8);font-size:13px;margin-top:6px}
+.cover .tags{margin-top:14px}
+.cover .tags span{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 14px;margin-right:8px;font-size:11.5px;color:#ffe4a1}
+.sec{padding:24px 44px;border-bottom:1px solid #eef1f6}
+.sec:last-child{border-bottom:none}
+.sec h2{font-size:15px;color:#0c2237;margin-bottom:14px;display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:2px solid #1b5cb8}
+.sec h2 .num{background:#1b5cb8;color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{border:1px solid #e3e9f1;padding:9px 12px;text-align:left}
+th{background:#0c2237;color:#fff;font-size:11.5px;font-weight:600;letter-spacing:.5px}
+tr:nth-child(even) td{background:#fafbfd}
+td.k{font-weight:600;color:#0c2237;width:160px;background:#f5f7fa!important}
+td.sz{font-family:"Consolas","Bahnschrift",monospace;background:#fff7e6!important;color:#c41a4a;font-weight:600}
+pre{background:#0c2237;color:#d8e7f9;padding:14px 16px;border-radius:8px;font-size:12px;overflow-x:auto;margin-top:8px;font-family:"Consolas","Bahnschrift",monospace}
+pre .cmt{color:#6b7d93}
+code{background:#f0f2f5;color:#c41a4a;padding:1px 6px;border-radius:4px;font-size:12px;font-family:"Consolas","Bahnschrift",monospace}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:#f5f7fa;border-radius:10px;padding:14px 16px;border:1px solid #edf1f6}
+.card h4{font-size:12.5px;color:#0c2237;margin-bottom:6px}
+.card p{font-size:12px;color:#5a6b7f;line-height:1.7}
+.tag{display:inline-block;font-size:10.5px;padding:2px 9px;border-radius:99px;font-weight:700;margin-right:4px;margin-bottom:2px}
+.tag.must{background:#fdedee;color:#d93843;border:1px solid #f5c9cc}
+.tag.rec{background:#e8f6ee;color:#189a46;border:1px solid #b7eb8f}
+.tag.opt{background:#fdf3e3;color:#e07b0a;border:1px solid #f3dcbc}
+.warn{background:#fdf3e3;border-left:4px solid #e07b0a;padding:10px 14px;border-radius:0 8px 8px 0;font-size:12.5px;color:#8a5a00;margin-top:12px}
+.good{background:#e8f6ee;border-left:4px solid #189a46;padding:10px 14px;border-radius:0 8px 8px 0;font-size:12.5px;color:#0f6a30;margin-top:12px}
+.done-tag{background:#e8f6ee;color:#0f6a30;font-weight:700;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid #b7eb8f;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="cover">
+  <h1>📋 PCM Agent Demo · 公司自有服务器资源需求清单</h1>
+  <p>管道项目施工安全管理 AI Agent · 后端 FastAPI + SQLite + FastEmbed 向量库 · 大模型走中科睿智 MaaS（公司私有化端点）<span class="done-tag">✅ Key 已拿到</span></p>
+  <div class="tags">
+    <span>🐧 Linux x86_64</span><span>🐳 Docker 推荐</span><span>🐍 Python 3.11</span><span>⚡ 无 GPU 需要</span><span>🏢 走公司内网 MaaS</span>
+  </div>
+</div>
+
+<!-- ============ 一、硬件 ============ -->
+<div class="sec">
+  <h2><span class="num">1</span>硬件资源</h2>
+  <table>
+    <tr><th style="width:22%">资源项</th><th style="width:22%">最低配置</th><th style="width:22%">推荐配置</th><th style="width:34%">说明</th></tr>
+    <tr><td class="k">CPU vCPU</td><td class="sz">2 核</td><td class="sz">4 核</td><td>推理主要耗网络 IO，CPU 不重；4 核保障多并发</td></tr>
+    <tr><td class="k">内存 RAM</td><td class="sz">4 GiB</td><td class="sz">8 GiB</td><td>FastEmbed 加载向量模型占 ~400MB；FastAPI + SQLite 常驻 ~300MB</td></tr>
+    <tr><td class="k">系统盘</td><td class="sz">20 GiB</td><td class="sz">40 GiB SSD</td><td>操作系统 + Docker 镜像层</td></tr>
+    <tr><td class="k">数据盘</td><td class="sz">20 GiB</td><td class="sz">40 GiB SSD</td><td>知识库 PDF 原文件 + SQLite + FastEmbed 模型缓存</td></tr>
+    <tr><td class="k">公网带宽</td><td class="sz">2 Mbps</td><td class="sz">5 Mbps</td><td>入站被系统方 iframe 嵌入；出站主要走内网 MaaS（带宽消耗小）</td></tr>
+    <tr><td class="k">GPU</td><td colspan="3" style="background:#e8f6ee!important;color:#0f6a30;font-weight:600">❌ 不需要 GPU — LLM 推理全走中科睿智 MaaS API，本地只跑编排</td></tr>
+  </table>
+  <div class="good">
+    💡 <b>资源消耗实测：</b>空闲时 CPU 5-10%、内存 350MB；单次 Agent 推理 CPU 30-50%、内存 550MB；磁盘持续增长但缓慢（每月 < 100MB）
+  </div>
+</div>
+
+<!-- ============ 二、操作系统 ============ -->
+<div class="sec">
+  <h2><span class="num">2</span>操作系统</h2>
+  <div class="grid3">
+    <div class="card"><h4>✅ 首选</h4><p><b>Ubuntu 22.04 LTS</b>（amd64 / x86_64）<br>Debian 系，poppler-utils 官方源直接装</p></div>
+    <div class="card"><h4>✅ 也可</h4><p><b>CentOS 7.9 / Rocky Linux 9 / AlmaLinux 9</b><br>RHEL 系，需要 EPEL 源装 poppler-utils</p></div>
+    <div class="card"><h4>❌ 不推荐</h4><p>Windows Server / macOS ARM / Alpine<br>poppler-utils 不可用或 wheel 有兼容问题</p></div>
+  </div>
+  <div class="warn">
+    ⚠️ <b>架构必须 x86_64（amd64）</b>— FastEmbed 的 ONNX 运行时在 ARM 架构上没有预编译 wheel，pip install 会编译失败。
+  </div>
+</div>
+
+<!-- ============ 三、Docker ============ -->
+<div class="sec">
+  <h2><span class="num">3</span>Docker 环境（推荐部署方式，最省事）</h2>
+  <table>
+    <tr><th>资源项</th><th>版本/规格</th></tr>
+    <tr><td class="k">Docker Engine</td><td class="sz">≥ 24.0</td></tr>
+    <tr><td class="k">Docker Compose</td><td class="sz">v2（docker compose 命令，非 docker-compose）</td></tr>
+    <tr><td class="k">镜像构建时间</td><td class="sz">~3-5 分钟（首次），~1 分钟（后续）</td></tr>
+    <tr><td class="k">镜像大小</td><td class="sz">~1.2 GB（python:3.11-slim + pip 依赖 + poppler-utils）</td></tr>
+    <tr><td class="k">容器启动时间</td><td class="sz">~3 秒</td></tr>
+  </table>
+  <div class="good">
+    ✅ <b>Docker 方式的好处：</b>不需要宿主机装任何 Python/poppler 依赖，一条 <code>docker build && docker run</code> 搞定，环境完全隔离。
+  </div>
+</div>
+
+<!-- ============ 四、Python ============ -->
+<div class="sec">
+  <h2><span class="num">4</span>Python 环境（不用 Docker 时手动装）</h2>
+  <table>
+    <tr><th>资源项</th><th>版本/规格</th><th>说明</th></tr>
+    <tr><td class="k">Python</td><td class="sz">3.11.x</td><td>Dockerfile 里写死 3.11-slim；3.12 也兼容但没测试</td></tr>
+    <tr><td class="k">pip</td><td class="sz">≥ 24.0</td><td>安装 requirements.txt</td></tr>
+    <tr><td class="k">venv / conda</td><td class="sz">任意</td><td>推荐 venv 隔离</td></tr>
+  </table>
+  <h3 style="font-size:13px;color:#0c2237;margin:14px 0 6px">pip 依赖清单（12 个包，精确版本）</h3>
+<pre>fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.9.2
+pydantic-settings==2.5.2
+httpx==0.27.2
+pypdf==5.0.0
+pdfplumber==0.11.4
+python-docx==1.1.2
+fastembed==0.3.6
+sqlalchemy==2.0.35
+numpy==1.26.4
+python-dotenv==1.0.1</pre>
+</div>
+
+<!-- ============ 五、系统依赖 ============ -->
+<div class="sec">
+  <h2><span class="num">5</span>操作系统级依赖</h2>
+  <table>
+    <tr><th>资源项</th><th>安装命令（Ubuntu/Debian）</th><th>安装命令（CentOS/RHEL）</th><th>用途</th></tr>
+    <tr><td class="k">poppler-utils</td><td class="sz">apt install -y poppler-utils</td><td class="sz">yum install -y poppler-utils</td><td>PDF 切片/解析（pdfplumber 底层）</td></tr>
+    <tr><td class="k">libgl1（可选）</td><td class="sz">apt install -y libgl1</td><td class="sz">yum install -y mesa-libGL</td><td>某些 PDF 解析场景可能需要</td></tr>
+  </table>
+  <div class="warn">
+    ⚠️ <b>没有 poppler-utils 的后果：</b>PDF 知识库切片会失败，Agent 检索不到任何知识。安装命令只有这一条，漏装概率很高。
+  </div>
+</div>
+
+<!-- ============ 六、网络端口 ============ -->
+<div class="sec">
+  <h2><span class="num">6</span>网络端口 + 内网 MaaS 连通（最高优先级）</h2>
+  <table>
+    <tr><th>方向</th><th>端口/目标</th><th>用途</th><th>必须？</th></tr>
+    <tr><td class="k">入站（系统方 iframe 嵌入）</td><td class="sz">8080</td><td>FastAPI 后端 API + embed.html 页面</td><td><span class="tag must">必须</span></td></tr>
+    <tr><td class="k">入站（Nginx 代理时）</td><td class="sz">80 / 443</td><td>生产环境建议 Nginx 反代 + HTTPS</td><td><span class="tag rec">推荐</span></td></tr>
+    <tr><td class="k"><b>🔴 出站（MaaS 内网）</b></td><td class="sz"><b>maas.test.zhongshuruizhi.com:8443</b></td><td><b>调用中科睿智 MaaS 大模型（内网 IP 192.168.192.124）</b></td><td><span class="tag must">必须</span></td></tr>
+    <tr><td class="k"><b>🔴 DNS 解析</b></td><td class="sz">ns1.zhongshuruizhi.com:53</td><td>内网 DNS 必须能解析 maas.test.zhongshuruizhi.com → 192.168.192.124</td><td><span class="tag must">必须</span></td></tr>
+    <tr><td class="k">出站（模型缓存）</td><td class="sz">hf-mirror.com:443</td><td>FastEmbed 下载向量模型（已配置国内镜像）</td><td><span class="tag must">首次下载时</span></td></tr>
+  </table>
+  <div class="good">
+    ✅ <b>MaaS 端点信息：</b><br>
+    • DNS 名：<code>maas.test.zhongshuruizhi.com</code><br>
+    • 内网 IP：<code>192.168.192.124</code>（ping 一下确认通）<br>
+    • 端口：<code>8443</code>（HTTPS）<br>
+    • API：<code>https://maas.test.zhongshuruizhi.com:8443/v1/chat/completions</code>
+  </div>
+</div>
+
+<!-- ============ 七、环境变量 ============ -->
+<div class="sec">
+  <h2><span class="num">7</span>运行时环境变量</h2>
+  <table>
+    <tr><th>变量名</th><th>值示例</th><th>必须？</th><th>说明</th></tr>
+    <tr><td class="k"><b>ZHONGSHUIRUIZHI_API_KEY</b></td><td class="sz">sk_CqEISTTmvJ0P-ejDwmzq5jAlTuiKoRX3JDyaaX-OMCQ</td><td><span class="tag must">必须</span></td><td><b>中科睿智 MaaS API Key</b>（我们已有，部署时传入）</td></tr>
+    <tr><td class="k"><b>LLM_PROVIDER</b></td><td class="sz">zhongshuiruizhi</td><td><span class="tag must">必须</span></td><td><b>大模型供应商</b>：zhongshuiruizhi（首选）/ dashscope / zhipu</td></tr>
+    <tr><td class="k"><b>LLM_MODEL</b></td><td class="sz">qwen3.7-plus</td><td><span class="tag rec">推荐</span></td><td><b>模型名</b>：qwen3.7-plus（已部署在 MaaS 上）</td></tr>
+    <tr><td class="k">DASHSCOPE_API_KEY</td><td>（兜底时才需要）</td><td><span class="tag opt">可选</span></td><td>阿里云百炼兜底用</td></tr>
+    <tr><td class="k">ZHIPU_API_KEY</td><td>（兜底时才需要）</td><td><span class="tag opt">可选</span></td><td>智谱兜底用</td></tr>
+    <tr><td class="k">DB_PATH</td><td class="sz">/app/data/pcm.db</td><td><span class="tag rec">推荐</span></td><td>SQLite 数据库位置（默认 /tmp/pcm_poc.db）</td></tr>
+    <tr><td class="k">HF_ENDPOINT</td><td class="sz">https://hf-mirror.com</td><td><span class="tag rec">推荐</span></td><td>HuggingFace 国内镜像（FastEmbed 下载模型用）</td></tr>
+    <tr><td class="k">PORT</td><td class="sz">8080</td><td><span class="tag opt">可选</span></td><td>默认 8080</td></tr>
+  </table>
+  <div class="good">
+    ✅ <b>LLM 自动切换逻辑：</b>后端按 Key 存在顺序自动选择 → 中科睿智 Key 存在 → 用中科睿智 → 其次阿里云 → 最后智谱兜底
+  </div>
+</div>
+
+<!-- ============ 八、存储规划 ============ -->
+<div class="sec">
+  <h2><span class="num">8</span>存储规划（数据落盘位置）</h2>
+  <table>
+    <tr><th>路径</th><th>内容</th><th>预估增长</th><th>建议</th></tr>
+    <tr><td class="k">/app/data/pcm.db</td><td>SQLite 向量库 + 结构化输出（风险辨识表/JSA/应急预案元数据）</td><td>~5 MB / 月</td><td class="sz">数据盘，定期备份</td></tr>
+    <tr><td class="k">/app/data/kb/</td><td>上传的 PDF 原文件（知识库）</td><td>按项目 PDF 大小，累计 ~50-200 MB</td><td class="sz">数据盘</td></tr>
+    <tr><td class="k">/root/.cache/fastembed/</td><td>FastEmbed 向量模型缓存（首次下载 ~400MB）</td><td>~400MB 固定</td><td class="sz">持久化挂载，否则每次容器重建要重下</td></tr>
+    <tr><td class="k">/app/logs/</td><td>运行日志（请求日志 + 错误日志）</td><td>~50 MB / 月</td><td class="sz">logrotate 或定期清理</td></tr>
+  </table>
+</div>
+
+<!-- ============ 九、端口冲突检查 ============ -->
+<div class="sec">
+  <h2><span class="num">9</span>部署前检查清单</h2>
+  <table>
+    <tr><th>检查项</th><th>怎么查</th><th>标准</th></tr>
+    <tr><td class="k"><b>🔴 MaaS 8443 端口连通</b></td><td class="sz"><b>curl -k https://maas.test.zhongshuruizhi.com:8443/v1/models</b></td><td><b>返回 200/401（401 是 Key 错但网络通）</b></td></tr>
+    <tr><td class="k"><b>🔴 MaaS DNS 解析</b></td><td class="sz"><b>nslookup maas.test.zhongshuruizhi.com</b></td><td><b>解析到 192.168.192.124</b></td></tr>
+    <tr><td class="k">8080 端口是否空闲</td><td class="sz">ss -tlnp | grep 8080</td><td>无其他进程占用</td></tr>
+    <tr><td class="k">Docker 是否可用</td><td class="sz">docker --version && docker run hello-world</td><td>正常运行</td></tr>
+    <tr><td class="k">磁盘可用空间</td><td class="sz">df -h / /data</td><td>≥ 10 GB 可用</td></tr>
+    <tr><td class="k">内存可用</td><td class="sz">free -h</td><td>≥ 2 GB 可用</td></tr>
+    <tr><td class="k">poppler-utils（不用 Docker 时）</td><td class="sz">pdftoppm -v</td><td>正常输出版本号</td></tr>
+  </table>
+</div>
+
+<!-- ============ 十、拿到后部署 ============ -->
+<div class="sec">
+  <h2><span class="num">10</span>拿到服务器后 · 我的部署流程（给运维的预期）</h2>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;margin-top:6px">
+    <div class="card" style="flex:1;min-width:160px"><h4>① 拿到</h4><p>服务器 IP + 登录权限<br><b>MaaS Key 我们已有</b></p></div>
+    <div class="card" style="flex:1;min-width:160px"><h4>② 验证 MaaS</h4><p>curl -k 测 8443 端口通不通</p></div>
+    <div class="card" style="flex:1;min-width:160px"><h4>③ 部署</h4><p>Docker build + docker run（含环境变量挂载）</p></div>
+    <div class="card" style="flex:1;min-width:160px"><h4>④ 验证</h4><p>curl /api/health → 200 OK<br>再调一个 AI Agent 真返回</p></div>
+    <div class="card" style="flex:1;min-width:160px"><h4>⑤ 联调</h4><p>系统方 iframe 嵌入测试</p></div>
+  </div>
+  <div class="good" style="margin-top:12px">
+    ✅ 拿到服务器 → <b>20 分钟内完成部署</b>（Docker 方式，前提是 MaaS 连通验证通过）
+  </div>
+</div>
+
+</div>
+</body>
+</html>
