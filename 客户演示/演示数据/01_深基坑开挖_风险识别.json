@@ -1,0 +1,15 @@
+{
+  "名称": "🧱 风险识别 Agent · 深基坑开挖（推荐首选）",
+  "用途": "演示用：AI 输入作业信息 → 自动生成 ① 施工风险辨识表 ② JSA LEC法 10列 ③ 应急预案",
+  "使用方法": "把这段 JSON 粘到 Swagger 页面 /api/agents/risk-identification/run 的 Request Body 里，点 Execute",
+  "Swagger链接": "https://hopeful-creativity-production-25e922e6.up.railway.app/docs",
+  "输入": {
+    "project": "昌吉高新区配气站-呼图壁母站高压管道项目",
+    "work_type": "深基坑",
+    "work_name": "高压管道穿越基坑开挖作业",
+    "work_location": "K3+500 桩号处",
+    "environment": "毗邻天然气高压管道，地下水位较高，周边有沉降敏感建筑；基坑周边8m内有乡村道路。",
+    "depth": "20",
+    "equipment": ["挖掘机", "吊车", "潜水泵", "钢板桩", "发电机"]
+  }
+}
