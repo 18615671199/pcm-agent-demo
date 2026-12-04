@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCM Agent Demo · 完整交付包</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6fa;color:#1f2d3d;line-height:1.7;padding:30px 20px 80px}
+.wrap{max-width:1120px;margin:0 auto}
+
+.hero{background:linear-gradient(135deg,#0c2237,#11304f);color:#fff;border-radius:16px;padding:32px 36px;margin-bottom:24px}
+.hero h1{font-size:22px;margin-bottom:6px}
+.hero .sub{color:#b9c8da;font-size:13px;margin-bottom:16px}
+.hero .meta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .meta .m{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:8px 14px;font-size:12.5px}
+.hero .meta .m b{display:block;font-family:monospace;font-size:14px}
+
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.nav a{background:#fff;border:1px solid #e3e9f1;border-radius:18px;padding:5px 14px;font-size:12px;color:#1b5cb8;text-decoration:none;font-weight:600}
+.nav a:hover{background:#1b5cb8;color:#fff;border-color:#1b5cb8}
+
+.sec{background:#fff;border:1px solid #e3e9f1;border-radius:14px;padding:24px 28px;margin-bottom:20px}
+.sec h2{font-size:17px;color:#0c2237;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.sec h2::before{content:"";width:4px;height:22px;background:#1b5cb8;border-radius:2px}
+.sec .desc{color:#5a6b7f;font-size:13px;margin-bottom:16px}
+.sec h3{font-size:14px;color:#11304f;margin:16px 0 8px}
+.sec h4{font-size:13px;color:#1b5cb8;margin:12px 0 6px}
+.sec p,.sec li{font-size:13.5px;color:#1f2d3d}
+.sec ul{padding-left:20px}
+.sec li{margin-bottom:4px}
+
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 10px;border-radius:99px;margin-left:6px}
+.badge.ok{background:#e8f6ee;color:#189a46}
+.badge.p0{background:#fff1f0;color:#cf1322}
+.badge.p1{background:#fff7e6;color:#d46b08}
+
+code{font-family:"Bahnschrift",Consolas,monospace;background:#f5f7fa;padding:1px 6px;border-radius:4px;font-size:12.5px;color:#c41a4a}
+pre{background:#0c2237;color:#d8e7f9;border-radius:8px;padding:14px 18px;font-size:12.5px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;color:inherit}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#f5f7fa;border-radius:10px;padding:14px 16px;border:1px solid #e3e9f1}
+.card .label{font-size:11px;color:#5a6b7f;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:6px}
+.card .val{font-size:14px;color:#0c2237;font-weight:600}
+
+.api-table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+.api-table th,.api-table td{border:1px solid #e3e9f1;padding:8px 12px;text-align:left}
+.api-table th{background:#0c2237;color:#fff;font-weight:600;font-size:12px}
+.api-table td code{background:#f5f7fa}
+
+.mermaid{background:#f9fafb;border:1px solid #e3e9f1;border-radius:10px;padding:16px;margin:10px 0;overflow-x:auto}
+
+.demo-step{background:#f5f7fa;border-left:3px solid #1b5cb8;padding:12px 16px;margin:10px 0;border-radius:0 8px 8px 0}
+.demo-step .n{display:inline-block;background:#1b5cb8;color:#fff;width:24px;height:24px;border-radius:50%;text-align:center;line-height:24px;font-size:12px;font-weight:700;margin-right:10px}
+.demo-step .t{font-weight:600;font-size:13.5px}
+.demo-step .c{color:#5a6b7f;font-size:13px;margin-top:4px;padding-left:34px}
+
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.feature{background:#eaf2fc;border-radius:10px;padding:14px 16px;border-left:4px solid #1b5cb8}
+.feature h4{color:#0c2237;margin-bottom:6px;font-size:13.5px}
+.feature p{color:#5a6b7f;font-size:12.5px}
+
+.copy-btn{background:#1b5cb8;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;margin-top:6px}
+.copy-btn:hover{background:#144a96}
+
+@media(max-width:768px){.two-col,.grid-3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <h1>🤖 PCM Agent Demo · 完整交付包 v1.0</h1>
+  <div class="sub">管道项目施工安全管理 · AI Agent 智能风险识别与质量检查系统</div>
+  <div class="meta">
+    <div class="m"><b>https://hopeful-creativity-production-25e922e6.up.railway.app</b>线上永久 URL</div>
+    <div class="m"><b>/api/docs</b>Swagger API 文档</div>
+    <div class="m"><b>2 Agent</b>ReAct + Tools + RAG</div>
+  </div>
+</div>
+
+<div class="nav">
+  <a href="#arch">🏗️ 架构图</a>
+  <a href="#flow">🔄 流程图</a>
+  <a href="#api">🔌 API</a>
+  <a href="#ops">📖 操作说明</a>
+  <a href="#demo">🎬 演示脚本</a>
+  <a href="#data">📥 演示数据</a>
+</div>
+
+<!-- 1. 架构图 -->
+<div class="sec" id="arch">
+  <h2>🏗️ Agent 架构图</h2>
+  <p class="desc">ReAct 范式 + 工具链 + RAG 知识库，两个 Agent 独立运行共享资源。</p>
+
+  <div class="mermaid">
+graph TB
+    subgraph 系统方
+        A1["PCM 系统<br/>Ant Design"]
+        A2["embed.html<br/>iframe 嵌入页"]
+    end
+    subgraph Railway 云端
+        subgraph FastAPI :9000
+            B["main.py<br/>统一路由"]
+            B1["risk-identification/run"]
+            B2["quality-check/run"]
+        end
+        subgraph Agent Runtime
+            C1["🧱 RiskIdentificationAgent"]
+            C2["🔧 QualityCheckAgent"]
+        end
+        subgraph Tools
+            T1["retrieve_knowledge"]
+            T2["get_table_schema"]
+            T3["validate_output"]
+        end
+        subgraph 共享
+            D[("📚 SQLite<br/>20 知识块")]
+            E["🤖 ZhipuAI GLM-4-Flash"]
+        end
+    end
+    A1 -->|"iframe 嵌入"| A2
+    A2 -->|"POST /run"| B
+    B --> B1 & B2
+    B1 --> C1; B2 --> C2
+    C1 --> T1 & T2 & T3
+    C2 --> T1 & T2
+    T1 --> D
+    C1 --> E; C2 --> E
+    style C1 fill:#189a46,stroke:#0c2237,color:#fff
+    style C2 fill:#189a46,stroke:#0c2237,color:#fff
+    style D fill:#e07b0a,stroke:#0c2237,color:#fff
+  </div>
+
+  <h3>Agent #1：风险识别 ReAct 流程</h3>
+  <div class="mermaid">
+graph LR
+    R1["① 接收输入"] --> R2["② Tools 知识检索+表样"]
+    R2 --> R3["③ 组装 Prompt"]
+    R3 --> R4["④ LLM 推理生成 JSON"]
+    R4 --> R5["⑤ 后处理 LEC 自动计算"]
+    R5 --> R6["⑥ 兜底模板"]
+    R6 --> R7["⑦ 返回 risk_table + jsa_table + emergency_plan"]
+  </div>
+</div>
+
+<!-- 2. 流程图 -->
+<div class="sec" id="flow">
+  <h2>🔄 业务流程图</h2>
+  <p class="desc">系统方 PCM 与 AI Agent 的完整交互。</p>
+  <div class="mermaid">
+sequenceDiagram
+    participant 系统方 as PCM 系统
+    participant 前端 as embed.html
+    participant 后端 as FastAPI
+    participant KB as SQLite KB
+    participant LLM as ZhipuAI
+
+    rect rgb(234,242,252)
+        系统方->>前端: iframe 加载
+        系统方->>前端: 填作业参数 → 点"开始分析"
+        前端->>后端: POST /agents/risk-identification/run
+        后端->>KB: 检索深基坑风险知识
+        KB-->>后端: 知识块
+        后端->>LLM: 参数+知识+LEC表样 Prompt
+        LLM-->>后端: 三张表 JSON
+        后端-->>前端: risk_table + jsa_table + emergency_plan
+        前端->>前端: 步骤条动画 + 表格渲染 + 下载
+    end
+
+    rect rgb(232,246,238)
+        系统方->>系统方: 作业列表 → "AI生成质量检查表"
+        系统方->>前端: POST /agents/quality-check/run
+        前端->>后端: 转发
+        后端->>KB: 检索作业类型检查标准
+        后端->>LLM: Prompt → checklist JSON
+        后端-->>前端: checklist + √/×/-
+        前端->>前端: 渲染系统方原型风格
+    end
+  </div>
+</div>
+
+<!-- 3. API -->
+<div class="sec" id="api">
+  <h2>🔌 API 接口规范</h2>
+  <table class="api-table">
+    <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+    <tr><td>GET</td><td><code>/api/health</code></td><td>健康检查</td></tr>
+    <tr><td>GET</td><td><code>/api/docs</code></td><td>Swagger 交互式文档</td></tr>
+    <tr><td>POST</td><td><code>/api/agents/risk-identification/run</code></td><td>🧱 风险识别 Agent</td></tr>
+    <tr><td>POST</td><td><code>/api/agents/quality-check/run</code></td><td>🔧 质量检查 Agent</td></tr>
+  </table>
+
+  <h3>Agent #1 · 输入</h3>
+  <pre><code>{
+  "project": "昌吉高新区配气站-呼图壁母站高压管道项目",
+  "work_type": "深基坑",
+  "work_name": "管道穿越基坑开挖",
+  "work_location": "K3+500 桩号处",
+  "environment": "毗邻天然气高压管道，地下水位较高",
+  "depth": "20"
+}</code></pre>
+
+  <h3>Agent #1 · 输出（核心）</h3>
+  <pre><code>{
+  "risk_table": [{"seq":1,"hazard_name":"基坑坍塌","hazard_level":"重大","risk_cause":"...","prevention":"..."}],
+  "jsa_table": [{"seq":1,"work_step":"分层开挖","hazard_factor":"土体坍塌","likelihood":3,"exposure":3,"consequence":4,"lec_score":36,"existing_control":"...","further_improvement":"...","remaining_risk_acceptable":"否"}],
+  "emergency_plan": "一、预防措施...\n二、应急响应...\n三、救援...\n四、事后处理...",
+  "trace": {"thinking": ["🔍 检索知识...","📋 获取表样..."]}
+}</code></pre>
+
+  <h3>Agent #2 · 输入</h3>
+  <pre><code>{
+  "project": "盐城LPG项目",
+  "work_type": "临时用电",
+  "work_name": "机房桥架安装及电缆敷设",
+  "work_plan_id": "ZYP-2026-1110-0049"
+}</code></pre>
+
+  <h3>Agent #2 · 输出（核心）</h3>
+  <pre><code>{
+  "checklist": [{"seq":1,"item":"30米以上高处作业已配备通信联络工具","result":"√","standard":"-"}],
+  "conforming_items": 10,
+  "non_conforming_items": 1,
+  "not_applicable_items": 0,
+  "work_type": "临时用电",
+  "generated_by": "PCM作业数据 × 安全规则库"
+}</code></pre>
+
+  <h3>11 种作业类型</h3>
+  <div class="grid-3" style="margin-top:10px">
+    <div class="card">🔥 动火作业</div><div class="card">🏗️ 深基坑作业</div>
+    <div class="card">🏛️ 高大模板作业</div><div class="card">🔌 管线打开（盲板）</div>
+    <div class="card">🏗️ 吊装作业</div><div class="card">⚡ 临时用电作业</div>
+    <div class="card">⛏️ 动土作业</div><div class="card">🕳️ 沟下作业</div>
+    <div class="card">🪜 高处作业</div><div class="card">💨 受限空间作业</div>
+  </div>
+</div>
+
+<!-- 4. 操作说明 -->
+<div class="sec" id="ops">
+  <h2>📖 操作说明</h2>
+  <h3>方式 A：iframe 嵌入（系统方推荐）</h3>
+  <pre><code>&lt;iframe 
+  src="https://hopeful-creativity-production-25e922e6.up.railway.app/embed.html?agent=risk-identification"
+  width="100%" height="900"
+  style="border:none;border-radius:8px"&gt;&lt;/iframe&gt;</code></pre>
+
+  <h3>方式 B：前端直接调 API</h3>
+  <pre><code>const resp = await fetch(
+  "https://hopeful-creativity-production-25e922e6.up.railway.app/api/agents/risk-identification/run",
+  {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ project: "...", work_type: "深基坑", ... })
+  }
+);
+const data = await resp.json();
+// data.output.risk_table, data.output.jsa_table 直接渲染</code></pre>
+
+  <h3>环境变量（Railway 已配）</h3>
+  <table class="api-table">
+    <tr><th>变量</th><th>值</th><th>说明</th></tr>
+    <tr><td><code>ZHIPU_API_KEY</code></td><td>✅ 已配置</td><td>智谱 AI API</td></tr>
+    <tr><td><code>LLM_PROVIDER</code></td><td><code>zhipu</code></td><td>默认 LLM</td></tr>
+    <tr><td><code>DB_PATH</code></td><td><code>/tmp/pcm_poc.db</code></td><td>Railway SQLite（重启重建）</td></tr>
+  </table>
+</div>
+
+<!-- 5. 演示脚本 -->
+<div class="sec" id="demo">
+  <h2>🎬 演示脚本（7 步）</h2>
+  <div class="demo-step">
+    <span class="n">1</span><span class="t">开场</span>
+    <div class="c">"各位领导好，今天演示 PCM Agent Demo。两个 AI Agent——风险识别 + 质量检查。下面用真实深基坑项目走一遍。"</div>
+  </div>
+  <div class="demo-step">
+    <span class="n">2</span><span class="t">打开系统</span>
+    <div class="c">浏览器打开 <code>https://...railway.app/embed.html?agent=risk-identification</code></div>
+  </div>
+  <div class="demo-step">
+    <span class="n">3</span><span class="t">填参数（用演示数据）</span>
+    <div class="c">作业类型=深基坑、深度=20m、环境=毗邻天然气管道。演示数据在下方。</div>
+  </div>
+  <div class="demo-step">
+    <span class="n">4</span><span class="t">点"开始分析" → 展示 Agent 有手有脚</span>
+    <div class="c">"Agent 先检索知识库、获取表样、然后 AI 推理。看右边 trace 面板——这是它的思考过程。"</div>
+  </div>
+  <div class="demo-step">
+    <span class="n">5</span><span class="t">展示三张表</span>
+    <div class="c">"第一张<strong>风险辨识表</strong>（坍塌/涌水/管线破损）、第二张<strong>JSA 表</strong>（LEC 法 10 列，风险值自动算）、第三张<strong>应急预案</strong>。格式完全对齐系统方。"</div>
+  </div>
+  <div class="demo-step">
+    <span class="n">6</span><span class="t">切质量检查</span>
+    <div class="c">Tab 切"质量检查 Agent"，选临时用电作业。"同样是 AI 自动生成——11 条具体的安全检查项，每条 √/×/不涉及。来源标记 PCM 作业数据 × 安全规则库。"</div>
+  </div>
+  <div class="demo-step">
+    <span class="n">7</span><span class="t">收尾</span>
+    <div class="c">"总结：① Agent 不只是调 API，有知识库+工具链+ReAct 循环；② 输出格式对齐系统方能直接嵌入。后续可以扩展隐患监督等模块。"</div>
+  </div>
+</div>
+
+<!-- 6. 演示数据 -->
+<div class="sec" id="data">
+  <h2>📥 演示数据（可复制）</h2>
+
+  <h3>🧱 风险识别 · 深基坑</h3>
+  <pre><code>{
+  "project": "昌吉高新区配气站-呼图壁母站高压管道项目",
+  "work_type": "深基坑",
+  "work_name": "管道穿越基坑开挖",
+  "work_location": "K3+500 桩号处",
+  "environment": "毗邻天然气高压管道，地下水位较高，周边有沉降敏感建筑",
+  "depth": "20"
+}</code></pre>
+
+  <h3>🔧 质量检查 · 临时用电</h3>
+  <pre><code>{
+  "project": "盐城LPG项目",
+  "work_type": "临时用电",
+  "work_name": "机房桥架安装及电缆敷设",
+  "work_plan_id": "ZYP-2026-1110-0049"
+}</code></pre>
+
+  <h3>🔧 质量检查 · 深基坑</h3>
+  <pre><code>{
+  "project": "昌吉高新区配气站-呼图壁母站高压管道项目",
+  "work_type": "深基坑",
+  "work_name": "管道穿越基坑开挖",
+  "work_plan_id": "JXGW-2026-0049"
+}</code></pre>
+
+  <h3>🔧 质量检查 · 吊装</h3>
+  <pre><code>{
+  "project": "盐城LPG项目",
+  "work_type": "吊装",
+  "work_name": "储罐封头吊装就位",
+  "work_plan_id": "DZ-2026-1115-001"
+}</code></pre>
+</div>
+
+<div style="text-align:center;color:#93a1b3;font-size:12px;padding-top:16px">
+  PCM Agent Demo · v1.0 · 2026-11-17 · Railway 永久部署
+</div>
+
+</div>
+
+<script>
+mermaid.initialize({startOnLoad:true,theme:'base',themeVariables:{primaryColor:'#eaf2fc',primaryTextColor:'#0c2237',primaryBorderColor:'#1b5cb8',lineColor:'#5a6b7f',textColor:'#1f2d3d'}});
+</script>
+</body>
+</html>
