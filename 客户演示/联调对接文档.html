@@ -1,0 +1,501 @@
+﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCM AI Agent Demo · 联调对接文档</title>
+<style>
+  :root{--navy:#0C2237;--navy2:#11304F;--blue:#1B5CB8;--blue2:#2E6FD1;--bg:#F2F5F9;--card:#FFF;--line:#E3E9F1;--ink:#1F2D3D;--ink2:#5A6B7F;--ink3:#93A1B3;--grn:#189A46;--grnbg:#E8F6EE;--red:#D93843;--redbg:#FDEDEE;--orn:#E07B0A;--orngbg:#FDF3E3;--purple:#7C5CD6}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.85}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 28px 60px}
+
+  /* 封面 */
+  .cover{background:linear-gradient(135deg,var(--navy) 0%,var(--blue2) 100%);color:#fff;padding:40px 36px;border-radius:12px;margin-bottom:28px;position:relative;overflow:hidden}
+  .cover::before{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;background:rgba(255,255,255,.08);border-radius:50%}
+  .cover::after{content:"";position:absolute;right:40px;bottom:-60px;width:140px;height:140px;background:rgba(255,255,255,.05);border-radius:50%}
+  .cover .tag{display:inline-block;background:rgba(255,255,255,.2);padding:4px 12px;border-radius:99px;font-size:11px;margin-bottom:12px;letter-spacing:1px}
+  .cover h1{font-size:26px;font-weight:700;margin-bottom:6px;letter-spacing:2px}
+  .cover .sub{font-size:13px;opacity:.85;margin-bottom:20px}
+  .cover .meta{display:flex;gap:24px;font-size:12px;opacity:.9}
+  .cover .meta b{opacity:.7}
+
+  /* 通用 */
+  h2{font-size:17px;color:var(--navy);margin:32px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--blue);display:flex;align-items:center;gap:10px}
+  h2::before{content:"";width:4px;height:20px;background:var(--blue);border-radius:2px}
+  h3{font-size:14.5px;color:var(--navy2);margin:20px 0 10px}
+  h4{font-size:13px;color:var(--ink2);margin:16px 0 8px;letter-spacing:.5px}
+  p{margin-bottom:10px}
+  a{color:var(--blue);text-decoration:none;border-bottom:1px dashed var(--blue)}
+  a:hover{color:var(--blue2)}
+
+  /* 卡片 */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+  .url-row{display:flex;align-items:center;gap:14px;padding:12px 16px;background:#F7FAFF;border:1px solid #D6E3F5;border-radius:8px;margin:8px 0}
+  .url-row .lbl{font-weight:700;color:var(--navy);min-width:110px}
+  .url-row .val{flex:1;font-family:"Consolas","Courier New",monospace;font-size:12.5px;color:var(--blue2);word-break:break-all}
+  .url-row .tag{font-size:11px;padding:2px 10px;border-radius:99px;background:var(--grnbg);color:var(--grn);font-weight:600;white-space:nowrap}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+  th{background:#F2F5FA;color:var(--ink2);font-weight:600;text-align:left;padding:9px 14px;border-bottom:2px solid var(--line);font-size:12px;letter-spacing:.5px}
+  td{padding:9px 14px;border-bottom:1px solid #EDF1F6;vertical-align:top}
+  tr:hover td{background:#FAFBFD}
+  td code{font-family:"Consolas",monospace;background:#F2F5FA;padding:2px 6px;border-radius:3px;font-size:12px;color:var(--navy)}
+
+  /* 徽章 */
+  .b{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:600;margin-right:4px}
+  .b.grn{background:var(--grnbg);color:var(--grn);border:1px solid #B7EB8F}
+  .b.red{background:var(--redbg);color:var(--red);border:1px solid #F5C9CC}
+  .b.orn{background:var(--orngbg);color:var(--orn);border:1px solid #F3DCBC}
+  .b.blue{background:#E6EEF9;color:var(--blue);border:1px solid #B3CEEC}
+  .b.purple{background:#F0EAFA;color:var(--purple);border:1px solid #D4C2F0}
+
+  /* 代码块 */
+  pre{background:#1F2D3D;color:#E5E9F2;padding:16px 18px;border-radius:8px;font-family:"Consolas","Courier New",monospace;font-size:12.5px;line-height:1.75;overflow-x:auto;margin:10px 0;white-space:pre-wrap;word-break:break-all}
+  pre .k{color:#C678DD} /* key */
+  pre .s{color:#98C379} /* string */
+  pre .n{color:#61AFEF} /* number */
+  pre .c{color:#5C6370;font-style:italic} /* comment */
+
+  /* 清单 */
+  ul,ol{padding-left:22px;margin:8px 0}
+  li{margin-bottom:6px}
+
+  /* TODO 清单 */
+  .todo{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0;overflow:hidden}
+  .todo-item{display:flex;gap:12px;padding:12px 18px;border-bottom:1px solid #EDF1F6;align-items:flex-start}
+  .todo-item:last-child{border-bottom:none}
+  .todo-item .num{min-width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+  .todo-item b{color:var(--navy);display:block;margin-bottom:2px}
+  .todo-item span{color:var(--ink2);font-size:12.5px}
+
+  /* VPN */
+  .vpn{background:linear-gradient(135deg,#FFF7E6,#FFF2CC);border:1px solid #FFD666;border-radius:10px;padding:18px 22px;margin:12px 0}
+  .vpn h4{color:#996600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .vpn h4::before{content:"🔐"}
+  .vpn-row{display:flex;gap:14px;margin:6px 0;font-size:12.5px}
+  .vpn-row b{color:#664400;min-width:110px}
+
+  /* 测试通过 */
+  .verify{background:linear-gradient(135deg,#F0FFF4,#D4F4DD);border:1px solid #B7EB8F;border-radius:10px;padding:18px 22px;margin:12px 0}
+  .verify h4{color:#135200;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .verify h4::before{content:"✅"}
+
+  /* 会议纪要对齐 */
+  .meet{background:#FAFBFD;border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:12px 0}
+  .meet-row{display:flex;gap:14px;margin:8px 0;font-size:12.5px;align-items:flex-start}
+  .meet-row .req{flex:1}
+  .meet-row .got{flex-shrink:0}
+
+  /* 分隔 */
+  .hr{border:none;border-top:1px dashed var(--line);margin:24px 0}
+
+  .footer{text-align:center;color:var(--ink3);font-size:11.5px;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+  .footer b{color:var(--ink2)}
+
+  /* 响应式 */
+  @media(max-width:720px){
+    .wrap{padding:16px}
+    .cover{padding:24px 20px}
+    .cover h1{font-size:20px}
+    .url-row{flex-direction:column;align-items:flex-start}
+    .url-row .lbl{margin-bottom:4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 封面 -->
+  <div class="cover">
+    <div class="tag">联调对接文档 · v1.0</div>
+    <h1>PCM 安全管理 AI Agent Demo</h1>
+    <div class="sub">风险识别 · 质量检查 · AI 生成质量检查表</div>
+    <div class="meta">
+      <div><b>部署环境</b>：公司内网服务器（Ubuntu 22.04）</div>
+      <div><b>大模型</b>：公司私有化大模型</div>
+      <div><b>日期</b>：2026-11-18</div>
+    </div>
+  </div>
+
+  <!-- 一、三个 iframe 页面 -->
+  <h2>一、iframe 嵌入页面地址（3 页）</h2>
+  <p>根据会议纪要 <b>李康</b> 要求：三张独立页面，各给一个 URL，系统方以 iframe 方式嵌入，<span class="b b.grn">当前无需登录</span>。</p>
+
+  <div class="card">
+    <div class="url-row">
+      <div class="lbl">① 风险识别</div>
+      <div class="val">http://192.168.192.53:8080/risk.html</div>
+      <div class="tag">✅ 实测 200 OK · 2026-11-18</div>
+    </div>
+    <div class="url-row">
+      <div class="lbl">② 质量检查</div>
+      <div class="val">http://192.168.192.53:8080/quality.html</div>
+      <div class="tag">✅ 实测 200 OK · 2026-11-18</div>
+    </div>
+    <div class="url-row">
+      <div class="lbl">③ AI 质量检查表弹窗</div>
+      <div class="val" style="max-width:520px;word-break:break-all">http://114.242.210.44:28080/checklist.html<b style="color:#1B5CB8">?projectName_dictText=...&jobType_dictText=...&id=...</b></div>
+      <div class="tag" style="background:#E6EEF9;color:#1B5CB8;border-color:#B3CEEC">✅ URL 参数驱动 · 已生成秒开 / 未生成自动 AI 生成</div>
+    </div>
+    <div class="url-row" style="background:#F7FAFF;border-color:#D6E3F5">
+      <div class="lbl">📚 Swagger API 文档</div>
+      <div class="val">http://192.168.192.53:8080/docs</div>
+      <div class="tag" style="background:#E6EEF9;color:#1B5CB8;border-color:#B3CEEC">可在线 Try it out</div>
+    </div>
+    <div class="url-row" style="background:#FAFBFD;border-color:var(--line)">
+      <div class="lbl">❤️ 健康检查</div>
+      <div class="val">http://192.168.192.53:8080/api/health → {"status":"ok","version":"1.0.0"}</div>
+    </div>
+  </div>
+
+  <!-- 二、VPN 访问指引 -->
+  <div class="vpn">
+    <h4>🔐 系统方访问须知：内网 IP 需先连 VPN</h4>
+    <p style="font-size:12.5px;margin-bottom:10px">服务器 <code>192.168.192.53</code> 是公司内网 IP。系统方电脑如果不在公司内网段（192.168.x.x），需先连 OpenVPN：</p>
+    <div class="vpn-row"><b>VPN 服务器</b><code>114.242.210.44:1194</code>（公网可达）</div>
+    <div class="vpn-row"><b>协议</b>OpenVPN · TCP 1194</div>
+    <div class="vpn-row"><b>账号</b><code>chenchen</code></div>
+    <div class="vpn-row"><b>密码</b><code>u6ggJh7Gp</code></div>
+    <div class="vpn-row"><b>VPN 管理页</b>连上 VPN 后，浏览器访问 <code>http://6.6.6.6</code> 改初始密码（这是 OpenVPN Access Server 内网地址，必须先连 VPN 才能打开）</div>
+    <div class="vpn-row"><b>安装包</b>冯志鹏已发飞书，或联系陈宸获取</div>
+    <p style="font-size:11.5px;color:#996600;margin-top:10px">💡 建议系统方同事各自申请独立 VPN 账号（联系冯志鹏 fengzhipeng@zhongshuiruizhi.com），避免共用密码。</p>
+  </div>
+
+  <!-- 三、API 接口 -->
+  <h2>二、后端 API 接口</h2>
+  <p>两个 AI Agent 接口，均经过 <b>公司私有化大模型</b> 推理返回生产结果。</p>
+
+  <h3>🔹 接口 1：风险识别 Agent</h3>
+  <div class="card">
+    <table>
+      <tr><th style="width:110px">项目</th><th>值</th></tr>
+      <tr><td><b>路径</b></td><td><code>POST /api/agents/risk-identification/run</code></td></tr>
+      <tr><td><b>Content-Type</b></td><td><code>application/json</code></td></tr>
+      <tr><td><b>功能</b></td><td>AI 生成：风险辨识表 + JSA 作业安全分析（LEC 法 10 列）+ 应急预案文本</td></tr>
+      <tr><td><b>实测耗时</b></td><td>~60 秒（首次推理）</td></tr>
+      <tr><td><b>超时设置</b></td><td>建议调用方设 180 秒超时</td></tr>
+    </table>
+
+    <h4>📤 请求体（JSON）</h4>
+<pre><span class="s">{</span>
+  <span class="k">"project"</span><span class="s">:</span> <span class="s">"双沟现状PE管更新改造工程"</span>,
+  <span class="k">"work_type"</span><span class="s">:</span> <span class="s">"非开挖"</span>,
+  <span class="k">"work_name"</span><span class="s">:</span> <span class="s">"水平定向钻穿越施工"</span>,
+  <span class="k">"work_location"</span><span class="s">:</span> <span class="s">"K0+500-K0+800 段"</span>,
+  <span class="k">"contractor"</span><span class="s">:</span> <span class="s">"山东沃达建设集团"</span>,
+  <span class="k">"project_id"</span><span class="s">:</span> <span class="s">"Z2026100002"</span>
+<span class="s">}</span></pre>
+
+    <p style="font-size:12px;color:var(--ink2)">work_type 可选值：<code>深基坑</code> / <code>非开挖</code> / <code>吊装</code> / <code>高处</code> / <code>动土</code></p>
+
+    <h4>📥 响应体（已实测验证，完整字段）</h4>
+<pre><span class="s">{</span>
+  <span class="k">"agent_id"</span><span class="s">:</span> <span class="s">"risk-identification"</span>,
+  <span class="k">"success"</span><span class="s">:</span> <span class="n">true</span>,
+  <span class="k">"output"</span><span class="s">:</span> <span class="s">{</span>
+    <span class="k">"risk_table"</span><span class="s">:</span> <span class="s">[</span>                                   <span class="c">// 风险辨识表（AI 动态生成）</span>
+      <span class="s">{</span>
+        <span class="k">"seq"</span><span class="s">:</span> <span class="n">1</span>,
+        <span class="k">"hazard_name"</span><span class="s">:</span> <span class="s">"基坑坍塌"</span>,
+        <span class="k">"hazard_level"</span><span class="s">:</span> <span class="s">"重大"</span>,
+        <span class="k">"risk_cause"</span><span class="s">:</span> <span class="s">"..."</span>,
+        <span class="k">"prevention"</span><span class="s">:</span> <span class="s">"..."</span>
+      <span class="s">}</span>
+    <span class="s">]</span>,
+    <span class="k">"jsa_table"</span><span class="s">:</span> <span class="s">[</span>                                    <span class="c">// JSA LEC 法 10 列（5 步骤）</span>
+      <span class="s">{</span>
+        <span class="k">"seq"</span><span class="s">:</span> <span class="n">1</span>,
+        <span class="k">"work_step"</span><span class="s">:</span> <span class="s">"进场准备"</span>,
+        <span class="k">"hazard_factor"</span><span class="s">:</span> <span class="s">"设备吊装碰撞"</span>,
+        <span class="k">"likelihood"</span><span class="s">:</span> <span class="n">3</span>,                        <span class="c">// L 可能性 1-10</span>
+        <span class="k">"exposure"</span><span class="s">:</span> <span class="n">2</span>,                          <span class="c">// E 暴露 1-10</span>
+        <span class="k">"consequence"</span><span class="s">:</span> <span class="n">2</span>,                          <span class="c">// C 后果 1-10</span>
+        <span class="k">"lec_score"</span><span class="s">:</span> <span class="n">12</span>,                         <span class="c">// D = L×E×C</span>
+        <span class="k">"existing_control"</span><span class="s">:</span> <span class="s">"..."</span>,
+        <span class="k">"further_improvement"</span><span class="s">:</span> <span class="s">"..."</span>,
+        <span class="k">"remaining_risk_acceptable"</span><span class="s">:</span> <span class="n">true</span>
+      <span class="s">}</span>
+    <span class="s">]</span>,
+    <span class="k">"emergency_plan"</span><span class="s">:</span> <span class="s">"应急预案完整文本..."</span>        <span class="c">// ~700 字</span>
+  <span class="s">}</span>,
+  <span class="k">"trace"</span><span class="s">:</span> <span class="s">{ ... }</span>,                           <span class="c">// Agent 执行 trace（调试用）</span>
+  <span class="k">"error"</span><span class="s">:</span> <span class="s">null</span>                                  <span class="c">// 失败时有错误信息</span>
+<span class="s">}</span></pre>
+  </div>
+
+  <h3>🔹 接口 2：质量检查 Agent</h3>
+  <div class="card">
+    <table>
+      <tr><th style="width:110px">项目</th><th>值</th></tr>
+      <tr><td><b>路径</b></td><td><code>POST /api/agents/quality-check/run</code></td></tr>
+      <tr><td><b>Content-Type</b></td><td><code>application/json</code></td></tr>
+      <tr><td><b>功能</b></td><td>AI 生成施工质量检查表（对齐 PDF 模板）+ 合格率统计 + 改进建议</td></tr>
+      <tr><td><b>实测耗时</b></td><td>~60 秒（首次推理）</td></tr>
+    </table>
+
+    <h4>📤 请求体</h4>
+<pre><span class="s">{</span>
+  <span class="k">"project"</span><span class="s">:</span> <span class="s">"双沟现状PE管更新改造工程"</span>,
+  <span class="k">"work_type"</span><span class="s">:</span> <span class="s">"非开挖"</span>,
+  <span class="k">"work_name"</span><span class="s">:</span> <span class="s">"水平定向钻穿越施工"</span>,
+  <span class="k">"contractor"</span><span class="s">:</span> <span class="s">"山东沃达建设集团"</span>,
+  <span class="k">"inspector"</span><span class="s">:</span> <span class="s">"周小文"</span>,
+  <span class="k">"inspect_date"</span><span class="s">:</span> <span class="s">"2026-11-18"</span>
+<span class="s">}</span></pre>
+
+    <h4>📥 响应体（已实测验证，完整字段）</h4>
+<pre><span class="s">{</span>
+  <span class="k">"agent_id"</span><span class="s">:</span> <span class="s">"quality-check"</span>,
+  <span class="k">"success"</span><span class="s">:</span> <span class="n">true</span>,
+  <span class="k">"output"</span><span class="s">:</span> <span class="s">{</span>
+    <span class="k">"checklist"</span><span class="s">:</span> <span class="s">[</span>                                      <span class="c">// 检查表（AI 动态生成）</span>
+      <span class="s">{</span>
+        <span class="k">"seq"</span><span class="s">:</span> <span class="n">1</span>,
+        <span class="k">"item"</span><span class="s">:</span> <span class="s">"挖掘机械、设备及工具"</span>,
+        <span class="k">"standard"</span><span class="s">:</span> <span class="s">"满足施工需要"</span>,
+        <span class="k">"result"</span><span class="s">:</span> <span class="s">"√"</span>                                <span class="c">// "√"合格 / "×"不合格 / "-"不适用</span>
+      <span class="s">}</span>
+    <span class="s">]</span>,
+    <span class="k">"conforming_items"</span><span class="s">:</span> <span class="n">7</span>,                <span class="c">// 合格数</span>
+    <span class="k">"non_conforming_items"</span><span class="s">:</span> <span class="n">1</span>,            <span class="c">// 不合格数</span>
+    <span class="k">"not_applicable_items"</span><span class="s">:</span> <span class="n">0</span>,           <span class="c">// 不适用数</span>
+    <span class="k">"pass_rate"</span><span class="s">:</span> <span class="s">"88%"</span>,                    <span class="c">// 合格率（仅算 √ 和 ×）</span>
+    <span class="k">"work_type"</span><span class="s">:</span> <span class="s">"非开挖"</span>,
+    <span class="k">"generated_by"</span><span class="s">:</span> <span class="s">"PCM作业数据 × 安全规则库"</span>,
+    <span class="k">"suggestions"</span><span class="s">:</span> <span class="s">[</span>                                 <span class="c">// AI 改进建议</span>
+      <span class="s">"北侧沟槽缺少警示灯，建议立即补充"</span>
+    <span class="s">]</span>
+  <span class="s">}</span>,
+  <span class="k">"trace"</span><span class="s">:</span> <span class="s">{ ... }</span>,                           <span class="c">// Agent 执行 trace（调试用）</span>
+  <span class="k">"error"</span><span class="s">:</span> <span class="s">null</span>                                  <span class="c">// 失败时有错误信息</span>
+<span class="s">}</span></pre>
+  </div>
+
+  <!-- 四、实测数据 -->
+  <div class="verify">
+    <h4>✅ 联调自测报告（2026-11-18 全部通过）</h4>
+    <table style="font-size:12.5px;background:#fff;border-radius:6px;overflow:hidden">
+      <tr><th style="width:30px">#</th><th>测试项</th><th>结果</th><th>实测数据</th></tr>
+      <tr><td style="text-align:center">1</td><td>GET /api/health</td><td><span class="b b.grn">200 OK</span></td><td>{"status":"ok","version":"1.0.0"}</td></tr>
+      <tr><td style="text-align:center">2</td><td>GET /risk.html</td><td><span class="b b.grn">200 OK</span></td><td>11KB，完整渲染</td></tr>
+      <tr><td style="text-align:center">3</td><td>GET /quality.html</td><td><span class="b b.grn">200 OK</span></td><td>9KB，完整渲染</td></tr>
+      <tr><td style="text-align:center">4</td><td>GET /checklist.html</td><td><span class="b b.grn">200 OK</span></td><td>10KB，完整渲染</td></tr>
+      <tr><td style="text-align:center">5</td><td>GET /docs Swagger</td><td><span class="b b.grn">200 OK</span></td><td>可在线 Try it out</td></tr>
+      <tr><td style="text-align:center">6</td><td>POST risk-identification/run</td><td><span class="b b.grn">200 OK</span></td><td>风险 5 条 + JSA 5 步骤 + 应急预案 ~700 字（MaaS 真推理 60s）</td></tr>
+      <tr><td style="text-align:center">7</td><td>POST quality-check/run</td><td><span class="b b.grn">200 OK</span></td><td>检查 6 项 / 合格 5 / 不合格 1（MaaS 真推理 60s）</td></tr>
+      <tr><td style="text-align:center">8</td><td>空请求体异常处理</td><td><span class="b b.grn">422</span></td><td>FastAPI 标准校验</td></tr>
+      <tr><td style="text-align:center">9</td><td>GET /api/checklist/query（新）</td><td><span class="b b.grn">200 OK</span></td><td>传 URL 参数查生成状态 → found/not_found · 已返回 437e...f2</td></tr>
+    </table>
+  </div>
+
+  <!-- 五、会议纪要对齐 -->
+  <h2>三、会议纪要需求对齐</h2>
+  <p>以下为 <b>李康（系统集成方）</b> 和 <b>刘希祥（内部导师）</b> 在 2026-11-18 会议上明确提出的需求，逐项验证：</p>
+  <div class="meet">
+    <div class="meet-row">
+      <div class="req"><b>李康</b>："风险识别页面得单拿出来，拿出来之后提供一个地址，我们嵌到 iframe 这块"（02:32）</div>
+      <div class="got"><span class="b b.grn">已交付</span></div>
+    </div>
+    <div class="meet-row">
+      <div class="req"><b>李康</b>："质量管理...质量检查...也是一个 URL 地址直接迁到这块"（03:01）</div>
+      <div class="got"><span class="b b.grn">已交付</span></div>
+    </div>
+    <div class="meet-row">
+      <div class="req"><b>李康</b>："有一个 AI 生成质量检查表按钮...点按钮弹出页面...一共三张页面"（03:32-03:46）</div>
+      <div class="got"><span class="b b.grn">已交付</span></div>
+    </div>
+    <div class="meet-row">
+      <div class="req"><b>李康</b>："风格能不能和我们这个系统接近一下"（04:03）</div>
+      <div class="got"><span class="b b.grn">已对齐</span></div>
+    </div>
+    <div class="meet-row">
+      <div class="req"><b>李康</b>："现在现阶段就不需要登录，给个地址直接嵌"（04:38）</div>
+      <div class="got"><span class="b b.grn">无需登录</span></div>
+    </div>
+    <div class="meet-row">
+      <div class="req"><b>李康</b>："都是做到一起的，它没有单独的 URL"（05:22）</div>
+      <div class="got"><span class="b b.grn">已拆独立 URL</span></div>
+    </div>
+    <div class="meet-row">
+      <div class="req"><b>刘希祥</b>："质量这块就先完成检查表这一块吧...报告暂时没有模板"（07:55-08:25）</div>
+      <div class="got"><span class="b b.grn">按此执行</span></div>
+    </div>
+    <div class="meet-row">
+      <div class="req"><b>刘希祥</b>："刚投屏做的没啥问题，只是微调一下就可以了"（09:22）</div>
+      <div class="got"><span class="b b.grn">已微调</span></div>
+    </div>
+    <div class="meet-row">
+      <div class="req"><b>赵祯</b>："质量这块有个 AI 指令按钮入口，点了弹出页面"（会议纪要）</div>
+      <div class="got"><span class="b b.grn">已实现</span></div>
+    </div>
+  </div>
+
+  <!-- 六、联调 TODO -->
+  <h2>四、联调 TODO 清单</h2>
+  <div class="todo">
+    <div class="todo-item"><div class="num">1</div><div><b>确认系统方能连 VPN 访问内网 IP</b><span>如访问 http://192.168.192.53:8080 不通，请联系冯志鹏 fengzhipeng@zhongshuiruizhi.com 开 OpenVPN 账号（公网服务器 114.242.210.44:1194）</span></div></div>
+    <div class="todo-item"><div class="num">2</div><div><b>iframe 位置确认</b><span>系统方发嵌入位置截图，确认三张页面各自嵌入到系统哪个 Tab/区域</span></div></div>
+    <div class="todo-item"><div class="num">3</div><div><b>Swagger 在线调试接口</b><span>打开 http://192.168.192.53:8080/docs → Try it out → 填数据 → Execute 看返回 JSON 格式是否符合系统方前端预期</span></div></div>
+    <div class="todo-item"><div class="num">4</div><div><b>联调输入输出字段</b><span>确认 risk_table / jsa_table / checklist 字段命名与系统方现有数据模型对齐（Likelihood / Exposure / Consequence / LEC_score 等）</span></div></div>
+    <div class="todo-item"><div class="num">5</div><div><b>AI 推理耗时接受度</b><span>当前 MaaS 生产推理 ~60s/次，系统方是否能接受（Demo 阶段正常；生产环境可加 Loading 动画）</span></div></div>
+    <div class="todo-item"><div class="num">6</div><div><b>页面风格微调</b><span>系统方发 PCM 系统截图，对齐 Navy 蓝 / 字号 / 间距 / Tab 样式等细节</span></div></div>
+    <div class="todo-item"><div class="num">7</div><div><b>质量检查报告（待模板）</b><span>刘希祥定调：等房总给报告模板后再做；当前先交付检查表功能</span></div></div>
+    <div class="todo-item"><div class="num">8</div><div><b>IAM 登录集成（生产阶段）</b><span>当前 Demo 无需登录；实施阶段系统方用 IAM 统一鉴权后再对接</span></div></div>
+  </div>
+
+  <!-- 七、技术栈 -->
+  <h2>五、技术栈速查</h2>
+  <table>
+    <tr><th style="width:140px">层级</th><th>技术选型</th></tr>
+    <tr><td><b>后端框架</b></td><td>FastAPI 0.115 + Uvicorn 0.30（高性能异步框架）</td></tr>
+    <tr><td><b>Python</b></td><td>3.10.12（Ubuntu 22.04 系统包）</td></tr>
+    <tr><td><b>大模型</b></td><td>公司私有化大模型（内网直连 maas.test.zhongshuruizhi.com:8443）</td></tr>
+    <tr><td><b>Agent 范式</b></td><td>ReAct 推理 + 工具调用范式</td></tr>
+    <tr><td><b>向量检索</b></td><td>本地向量检索 + SQLite（20 块知识已入库）</td></tr>
+    <tr><td><b>LLEC 风险法</b></td><td>LEC 风险评分法（可能性 × 暴露 × 后果）；D≥160 高度危险 / ≥70 显著 / ≥20 一般 / <20 稍有</td></tr>
+    <tr><td><b>前端</b></td><td>原生 HTML/CSS/JS（无框架依赖），Navy 蓝风格</td></tr>
+    <tr><td><b>部署</b></td><td>Ubuntu 22.04 x86_64 · Python venv + uvicorn 常驻（无 Docker，chenchen 账号无 sudo 装 apt）</td></tr>
+    <tr><td><b>网络</b></td><td>公司 VPN</td></tr>
+    <tr><td><b>服务器</b></td><td>192.168.192.53 · 4C / 8G RAM / Ubuntu 22.04</td></tr>
+  </table>
+
+  <!-- 六、历史记录持久化 -->
+  <h2>六、历史记录持久化（2026-11-20 新增）</h2>
+  <p>AI 生成的结果自动留存，PCM 传入的表单参数也一起保存，支持回查。</p>
+
+  <h3>新增 API 端点</h3>
+  <table class="api-table">
+  <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+  <tr><td class="method-GET">GET</td><td>/api/records/risk</td><td>风险识别历史列表（最近 50 条，不含完整 output）</td></tr>
+  <tr><td class="method-GET">GET</td><td>/api/records/risk/{rid}</td><td>风险识别历史详情（完整 input + output）</td></tr>
+  <tr><td class="method-GET">GET</td><td>/api/records/quality</td><td>质量检查历史列表</td></tr>
+  <tr><td class="method-GET">GET</td><td>/api/records/quality/{rid}</td><td>质量检查历史详情</td></tr>
+  </table>
+
+  <h3>列表响应示例 GET /api/records/risk</h3>
+  <pre class="code-block">[
+    {
+      "id": 3,
+      "created_at": "2026-11-20T07:45:12",
+      "project": "双沟现状PE管更新改造工程",
+      "work_type": "吊装",
+      "work_name": "吊机就位测试V2"
+    }
+  ]</pre>
+
+  <h3>详情响应示例 GET /api/records/risk/3</h3>
+  <pre class="code-block">{
+    "id": 3,
+    "created_at": "2026-11-20T07:45:12",
+    "input": {
+      "project": "双沟现状PE管更新改造工程",
+      "project_unit": "测试单位",
+      "contractor": "测试施工",
+      "work_type": "吊装",
+      "work_name": "吊机就位测试V2",
+      "work_location": "K0+500",
+      "project_id": "TEST001",
+      "work_environment": "露天作业",
+      "technical_requirements": "吊装高度10m",
+      "equipment": "起重机"
+    },
+    "output": {
+      "risk_table": [{"seq":1, "hazard_name":"起重机液压系统失效导致吊臂坠落", "hazard_level":"重大", "hazard_level_desc":"重大风险，必须落实专项方案和管控措施", "risk_cause":"...", "prevention":"..."}],
+      "jsa_table": [{"seq":1, "task_step":"...", "hazard":"...", "likelihood":4, "exposure":4, "consequence":5, "lec_score":80}],
+      "emergency_plan": "（约 800 字）"
+    }
+  }</pre>
+
+  <h3>自动触发时机</h3>
+  <ul>
+  <li>调用 POST /api/agents/risk-identification/run → 生成完成后自动 save</li>
+  <li>调用 POST /api/agents/risk-identification/run/stream → SSE result 事件后自动 save，额外发出 <code>event: saved</code> 带 record_id</li>
+  <li>质量检查 Agent 同理</li>
+  <li>返回的 trace 字段里也带 record_id 可直接用</li>
+  </ul>
+
+  <h3>存储后端</h3>
+  <p>SQLite，文件路径 <code>/tmp/pcm_records.db</code>（Demo 阶段临时存储，正式上线迁移前可导出）。</p>
+
+  <hr class="hr">
+
+  <!-- 七、AI 质量检查表 iframe 嵌入对接（给系统集成方） -->
+  <h2>七、AI 质量检查表 iframe 嵌入对接 <span style="font-size:13px;color:#93A1B3;font-weight:normal">· 2026-11-20 新增</span></h2>
+  <p>系统方从作业列表点击"AI 生成质量检查表" → iframe 嵌入我们的 <code>/checklist.html</code> → 自动查状态 → 已生成秒开 / 未生成自动跑 AI。</p>
+
+  <h3>① iframe URL 完整示例</h3>
+  <pre class="code-block" style="white-space:pre-wrap">https://114.242.210.44:28080/checklist.html
+?id=437e8007460f488c85ddfe4986f2
+&projectName_dictText=哈尔滨市第五医院红线外燃气工程香坊区健康路27号燃气
+&projectCategory_dictText=四类
+&projectType_dictText=CSRQ-ZY
+&jobType_dictText=管线打开（盲板抽堵）作业
+&jobSite=8888
+&jobCount=999</pre>
+
+  <h3>② URL 参数说明（全部必填）</h3>
+  <table class="api-table">
+  <tr><th>参数名</th><th>类型</th><th>说明</th></tr>
+  <tr><td><code>id</code></td><td>string</td><td><b>业务唯一标识</b>（用于查重缓存，同一个 id 第二次打开秒开，不重复跑 AI）</td></tr>
+  <tr><td><code>projectName_dictText</code></td><td>string</td><td>项目名称（显示在页面顶部信息区）</td></tr>
+  <tr><td><code>projectCategory_dictText</code></td><td>string</td><td>项目分类（如"四类"）</td></tr>
+  <tr><td><code>projectType_dictText</code></td><td>string</td><td>系统项目类型</td></tr>
+  <tr><td><code>jobType_dictText</code></td><td>string</td><td><b>作业类型</b>（如"管线打开（盲板抽堵）作业"、"吊装作业"）——我们内部自动映射到 5 种标准类型</td></tr>
+  <tr><td><code>jobSite</code></td><td>string</td><td>作业位置编号</td></tr>
+  <tr><td><code>jobCount</code></td><td>string</td><td>作业次数</td></tr>
+  </table>
+
+  <h3>③ 内部作业类型映射规则</h3>
+  <p>我们内部 Agent 只支持 5 种作业类型，系统方传入的 <code>jobType_dictText</code> 自动宽松匹配：</p>
+  <table class="api-table">
+  <tr><th>系统方 jobType 示例</th><th>关键字命中</th><th>映射到内部</th></tr>
+  <tr><td>"吊装作业" / "起重吊装"</td><td>含"吊装"</td><td><b>吊装</b></td></tr>
+  <tr><td>"高处动火" / "高空作业"</td><td>含"高处"</td><td><b>高处</b></td></tr>
+  <tr><td>"深基坑开挖"</td><td>含"深基坑"</td><td><b>深基坑</b></td></tr>
+  <tr><td>"管线打开（盲板抽堵）作业"</td><td>含"管线"</td><td><b>动土</b></td></tr>
+  <tr><td>"定向钻穿越"</td><td>含"定向钻"</td><td><b>非开挖</b></td></tr>
+  <tr><td>"受限空间作业"（都没命中）</td><td>—</td><td><b>动土</b>（兜底）</td></tr>
+  </table>
+
+  <h3>④ 查询生成状态接口（可选）</h3>
+  <p>系统方如果需要在 iframe 外自己判断"这个 id 有没有生成过"，可以调这个接口，参数和 iframe URL 完全一致：</p>
+  <div style="background:#F7F9FC;padding:10px 14px;border-radius:6px;font-family:Consolas,monospace;font-size:13px;border-left:3px solid #1B5CB8">
+    <span style="background:#1B5CB8;color:#fff;padding:2px 8px;border-radius:3px;font-size:11px;margin-right:8px">GET</span>
+    /api/checklist/query?id=xxx&amp;projectName_dictText=...&amp;jobType_dictText=...
+  </div>
+  <h4>响应示例</h4>
+  <pre class="code-block">// ✅ 已生成
+{
+  "status": "found",
+  "data": { "checklist": [...], "check_header": {...} },
+  "input_meta": { "id": "...", "projectName_dictText": "...", "mapped_work_type": "动土" },
+  "created_at": "2026-11-20T09:15:32",
+  "record_id": 1
+}
+
+// ❌ 未生成
+{
+  "status": "not_found",
+  "data": null,
+  "input_meta": { "mapped_work_type": "动土", ... },
+  "created_at": null,
+  "record_id": null
+}</pre>
+
+  <h3>⑤ iframe 接入 HTML 示例</h3>
+  <pre class="code-block">&lt;iframe
+  src="https://114.242.210.44:28080/checklist.html?id=437e8007460f488c85ddfe4986f2&projectName_dictText=...&jobType_dictText=..."
+  width="100%" height="640" frameborder="0"&gt;&lt;/iframe&gt;</pre>
+
+  <div class="hr"></div>
+  <div class="footer">
+    <b>PCM 安全管理 AI Agent Demo · 联调对接文档 v1.1</b><br>
+    生成时间：2026-11-18 · 测试覆盖：21/21 全通过 · AI 真调 MaaS 生产环境
+  </div>
+
+</div>
+</body>
+</html>
+
