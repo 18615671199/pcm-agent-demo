@@ -49,6 +49,22 @@ tbody tr:hover{background:#FAFBFD}
 .tab.on{color:var(--blue);font-weight:600;border-bottom-color:var(--blue)}
 .tab-body{padding:0}
 
+/* ═══ 国标公文仿宋风（对齐 Word 导出） ═══ */
+.jsa-doc{font-family:"仿宋","FangSong","仿宋_GB2312",STFangsong,serif;font-size:10.5pt;line-height:1.7;color:#000;background:#fff}
+.jsa-doc .doc-title{font-family:"黑体","SimHei",STHeiti,sans-serif;font-size:16pt;font-weight:700;text-align:center;margin:12px 0 4px;letter-spacing:2px}
+.jsa-doc .doc-meta{font-size:10.5pt;text-align:center;color:#333;margin-bottom:10px}
+.jsa-doc .section-title{font-family:"黑体","SimHei",STHeiti,sans-serif;font-size:12pt;font-weight:700;margin:14px 0 8px}
+.jsa-doc table{width:100%;border-collapse:collapse;font-family:"仿宋","FangSong",serif;font-size:10.5pt}
+.jsa-doc th,.jsa-doc td{border:0.5pt solid #000;padding:5px 6px;vertical-align:middle;text-align:center}
+.jsa-doc th{background:#E8E8E8;font-family:"黑体","SimHei",sans-serif;font-weight:700}
+.jsa-doc td{text-align:left}
+.jsa-doc td.c{text-align:center}
+.jsa-doc .risk-tag{display:inline-block;padding:1px 8px;border-radius:2px;font-size:10pt;font-weight:700}
+.jsa-doc .risk-tag.a{background:#B7EB8F;color:#135200;border:1px solid #52C41A} /* 稍有危险/可接受 */
+.jsa-doc .risk-tag.b{background:#FFE58F;color:#874D00;border:1px solid #FAAD14} /* 一般危险 */
+.jsa-doc .risk-tag.c{background:#FFBB96;color:#820014;border:1px solid #FA541C} /* 显著危险 */
+.jsa-doc .risk-tag.d{background:#FFA39E;color:#580016;border:1px solid #CF1322} /* 高度/重大危险 */
+
 /* === 进度步骤 UI === */
 .progress-wrap{padding:20px 24px;background:#F8FAFC}
 .progress-title{font-size:12px;color:var(--ink2);margin-bottom:14px;font-weight:600}
@@ -226,41 +242,70 @@ function render(out){
       <th style="width:40px">#</th><th>危险名称</th><th>级别</th><th>风险原因</th><th>预防措施</th>
     </tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">暂无数据</td></tr>'}</tbody></table></div>`;
   } else if(cur==="jsa"){
+    // 风险等级方案 B 计算
+    const lecToLevel = s => {
+      s = parseInt(s) || 0;
+      if(s>=320) return {txt:"重大危险",cls:"d"};
+      if(s>=160) return {txt:"高度危险",cls:"d"};
+      if(s>=70)  return {txt:"显著危险",cls:"c"};
+      if(s>=20)  return {txt:"一般危险",cls:"b"};
+      return {txt:"稍有危险",cls:"a"};
+    };
     const h = out.jsa_header || {};
     const f = out.jsa_type_flags || {};
     const flagLabels = ["常规作业","临时作业","交叉作业","承包作业","办理作业许可","新(首次)作业","无操作规程作业","变更规程作业","特种作业人员作业"];
-    const flagsHTML = flagLabels.map(k=>`<label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 8px;border:1px solid var(--line);border-radius:4px;background:#F7F9FC;margin:2px 4px 2px 0"><input type="checkbox" disabled ${f[k]?"checked":""}><span>${k}</span></label>`).join("");
-    const headerHTML = `
-      <div style="background:#FBFDFF;border-bottom:1px solid var(--line);padding:14px 18px 10px">
-        <div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:10px">📋 JSA 作业安全分析（LEC 法）</div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px 20px;margin-bottom:10px">
-          <div><span style="color:var(--ink3);font-size:11px">项目名称</span><div style="font-weight:600">${h.project||"-"}</div></div>
-          <div><span style="color:var(--ink3);font-size:11px">作业类型</span><div style="font-weight:600">${h.work_type||"-"}</div></div>
-          <div><span style="color:var(--ink3);font-size:11px">作业位置</span><div style="font-weight:600">${h.work_location||"-"}</div></div>
-          <div><span style="color:var(--ink3);font-size:11px">施工单位</span><div style="font-weight:600">${h.contractor||"-"}</div></div>
-          <div><span style="color:var(--ink3);font-size:11px">作业负责组长</span><div>${h.work_leader||"<span style='color:var(--ink3)'>（待填）</span>"}</div></div>
-          <div><span style="color:var(--ink3);font-size:11px">JSA 分析人员</span><div>${h.jsa_analyst||"<span style='color:var(--ink3)'>（待填）</span>"}</div></div>
-          <div><span style="color:var(--ink3);font-size:11px">分析日期</span><div>${h.analyze_date||"-"}</div></div>
-        </div>
-        <div style="border-top:1px dashed var(--line);padding-top:8px">
-          <span style="color:var(--ink3);font-size:11px;margin-right:6px">作业类型勾选：</span>${flagsHTML}
-        </div>
-      </div>`;
-    const rows = (out.jsa_table||[]).map(r=>`<tr>
-      <td style="width:36px;text-align:center">${r.seq||""}</td>
-      <td style="font-weight:600">${r.work_step||""}</td>
-      <td>${r.hazard_factor||""}</td>
-      <td style="text-align:center">${r.likelihood||""}</td>
-      <td style="text-align:center">${r.exposure||""}</td>
-      <td style="text-align:center">${r.consequence||""}</td>
-      <td style="text-align:center;font-weight:700;color:var(--red)"><b>${r.lec_score||""}</b></td>
-      <td>${r.existing_control||""}</td>
-      <td>${r.further_improvement||""}</td>
-      <td style="text-align:center"><span class="tag ${r.remaining_risk_acceptable?"g":"o"}">${r.remaining_risk_acceptable?"可接受":"不可接受"}</span></td>
-    </tr>`).join("");
-    b.innerHTML = headerHTML + `<div class="table-scroll" style="overflow-x:auto"><table><thead><tr>
-      <th>#</th><th>工作步骤</th><th>危害因素</th><th>L</th><th>E</th><th>C</th><th>LEC</th><th>现有控制措施</th><th>改进措施</th><th>剩余风险</th>
-    </tr></thead><tbody>${rows||'<tr><td colspan="10" class="empty">暂无数据</td></tr>'}</tbody></table></div>`;
+    const flagsHTML = flagLabels.map(k=>`<label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 8px;border:1px solid #999;border-radius:2px;background:#E8E8E8;margin:2px 4px 2px 0">${f[k]?"☑":"☐"} ${k}</label>`).join("");
+
+    const rows = (out.jsa_table||[]).map(r=>{
+      const lv = lecToLevel(r.lec_score);
+      const acc = r.remaining_risk_acceptable;
+      return `<tr>
+        <td style="width:80px">${r.seq||""}  ${r.work_step||""}</td>
+        <td style="width:120px">${r.hazard_factor||""}</td>
+        <td class="c" style="width:36px">${r.likelihood||""}</td>
+        <td class="c" style="width:36px">${r.exposure||""}</td>
+        <td class="c" style="width:36px">${r.consequence||""}</td>
+        <td class="c" style="width:36px;font-weight:700;color:#C00">${r.lec_score||""}</td>
+        <td class="c" style="width:64px"><span class="risk-tag ${lv.cls}">${lv.txt}</span></td>
+        <td style="width:150px">${r.existing_control||""}</td>
+        <td style="width:150px">${r.further_improvement||""}</td>
+        <td class="c" style="width:60px"><span class="risk-tag ${acc==='否'?'c':'a'}">${acc==='否'?'不可接受':'可接受'}</span></td>
+      </tr>`;
+    }).join("");
+
+    // 两层合并表头（colspan + rowspan）
+    const twoRowHead = `
+      <thead>
+        <tr>
+          <th rowspan="2">施工工作</th>
+          <th rowspan="2">危害因素描述</th>
+          <th colspan="5">风险评价（LEC 法）</th>
+          <th rowspan="2">现有控制措施</th>
+          <th rowspan="2">进一步改进措施</th>
+          <th>剩余风险</th>
+        </tr>
+        <tr>
+          <th style="width:36px">可能性 L</th>
+          <th style="width:36px">暴露频率 E</th>
+          <th style="width:36px">严重度 C</th>
+          <th style="width:36px">风险值 LEC</th>
+          <th style="width:64px">风险等级</th>
+          <th style="width:60px">是否可接受</th>
+        </tr>
+      </thead>`;
+
+    b.innerHTML = `
+    <div class="jsa-doc">
+      <div class="doc-title">风险识别与 JSA 作业安全分析报告</div>
+      <div class="doc-meta">项目：${h.project||""}　作业：${h.work_type||""}　生成时间：${new Date().toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>
+      <div class="section-title">二、JSA 作业安全分析表（LEC 法）</div>
+      <div style="font-size:10pt;margin-bottom:4px;color:#333">
+        项目：${h.project||"-"}　作业类型：${h.work_type||"-"}　地点：${h.work_location||"-"}
+        ${h.contractor?"　施工单位："+h.contractor:""}
+      </div>
+      ${flagsHTML?`<div style="font-size:9.5pt;margin-bottom:6px">作业类型勾选：${flagsHTML}</div>`:""}
+      <table>${twoRowHead}<tbody>${rows||'<tr><td colspan="10" style="text-align:center;padding:20px">暂无数据</td></tr>'}</tbody></table>
+    </div>`;
   } else {
     b.innerHTML = `<div class="plain">${out.emergency_plan||""}</div>`;
   }
@@ -270,8 +315,8 @@ function render(out){
   document.getElementById("s-jsa").textContent = jt.length;
   const maxLec = jt.reduce((m,r)=>Math.max(m, r.lec_score||0),0);
   document.getElementById("s-lec").textContent = maxLec;
-  let level = "低风险";
-  if(maxLec>=160) level="高度危险"; else if(maxLec>=70) level="显著危险"; else if(maxLec>=20) level="一般危险"; else level="稍有危险";
+  let level = "稍有危险";
+  if(maxLec>=320) level="重大危险"; else if(maxLec>=160) level="高度危险"; else if(maxLec>=70) level="显著危险"; else if(maxLec>=20) level="一般危险";
   document.getElementById("s-level").textContent = level;
 }
 
