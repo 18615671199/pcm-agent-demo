@@ -170,7 +170,25 @@ def _add_risk_table(doc: Document, rows: list[dict]):
 # 注：剩余风险列不 merge，保留独立子列标题
 # ═══════════════════════════════════════════════════════════════
 
-JSA_WIDTHS = [Cm(1.3), Cm(2.8), Cm(1.3), Cm(1.3), Cm(1.3), Cm(1.3), Cm(1.4), Cm(2.9), Cm(2.9), Cm(1.3)]
+JSA_WIDTHS = [Cm(1.1), Cm(2.3), Cm(1.2), Cm(1.2), Cm(1.2), Cm(1.2), Cm(1.3), Cm(2.5), Cm(2.5), Cm(1.2)]
+
+
+def _lec_to_level(score) -> str:
+    """方案 B：国标 LEC 法经典阈值"""
+    try:
+        s = int(score)
+    except (TypeError, ValueError):
+        return ""
+    if s >= 320:
+        return "重大危险"
+    elif s >= 160:
+        return "高度危险"
+    elif s >= 70:
+        return "显著危险"
+    elif s >= 20:
+        return "一般危险"
+    else:
+        return "稍有危险"
 
 
 def _add_jsa_table(doc: Document, rows: list[dict], header_meta: dict | None = None):
@@ -234,28 +252,36 @@ def _add_jsa_table(doc: Document, rows: list[dict], header_meta: dict | None = N
         for cell in row.cells:
             _set_cell_borders(cell)
 
-    # ── 数据行（10 列映射） ──
-    # col0=seq, col1=work_step, col2=hazard_factor, col3=L, col4=E, col5=C, col6=LEC,
-    # col7=existing_control, col8=further_improvement+remaining, col9=空?
-    # 等等，我们只有 10 列但有 existing_control 和 further_improvement 两个长列...
-    # 让 col7=existing_control, col8=further_improvement, col9=remaining_risk_acceptable
-    # 这样 risk_level 字段放哪里？简化：risk_level 省略（用户可看 LEC 值自己判断风险等级）
+    # ── 数据行：10 列 正确映射到两层合并表头 ──
+    #  col0 施工工作(纵向merge) → seq + work_step
+    #  col1 危害因素描述(纵向merge) → hazard_factor
+    #  col2 可能性 L → likelihood
+    #  col3 暴露频率 E → exposure
+    #  col4 严重度 C → consequence
+    #  col5 风险值 LEC → lec_score
+    #  col6 风险等级 → risk_level (由方案 B 计算)
+    #  col7 现有控制措施(纵向merge) → existing_control
+    #  col8 进一步改进措施(纵向merge) → further_improvement
+    #  col9 剩余风险/是否可接受 → remaining_risk_acceptable
     for item in rows:
         cells = table.add_row().cells
+        risk_level = _lec_to_level(item.get("lec_score"))
+        seq = str(item.get("seq", "") or "")
+        work = str(item.get("work_step", "") or "")
         vals = [
-            str(item.get("seq", "") or ""),
-            str(item.get("work_step", "") or ""),
-            str(item.get("hazard_factor", "") or ""),
-            str(item.get("likelihood", "") or ""),
-            str(item.get("exposure", "") or ""),
-            str(item.get("consequence", "") or ""),
-            str(item.get("lec_score", "") or ""),
-            str(item.get("existing_control", "") or ""),
-            str(item.get("further_improvement", "") or ""),
-            str(item.get("remaining_risk_acceptable", "") or ""),
+            f"{seq}  {work}",                                  # col0 施工工作
+            str(item.get("hazard_factor", "") or ""),         # col1 危害因素
+            str(item.get("likelihood", "") or ""),             # col2 L
+            str(item.get("exposure", "") or ""),                # col3 E
+            str(item.get("consequence", "") or ""),             # col4 C
+            str(item.get("lec_score", "") or ""),               # col5 LEC
+            risk_level,                                          # col6 风险等级
+            str(item.get("existing_control", "") or ""),        # col7 现有控制
+            str(item.get("further_improvement", "") or ""),     # col8 改进措施
+            str(item.get("remaining_risk_acceptable", "") or ""),  # col9 可接受
         ]
         for i, v in enumerate(vals):
-            center = i in (0, 3, 4, 5, 6)
+            center = i in (2, 3, 4, 5, 6, 9)
             _set_cell_text(cells[i], str(v) if v else "", center=center)
             cells[i].width = JSA_WIDTHS[i]
             _set_cell_borders(cells[i])
