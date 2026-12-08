@@ -167,7 +167,8 @@ tbody tr:hover{background:#FAFBFD}
       </div>
       <button class="btn-ghost" onclick="exportRisk()">⬇️ 导出风险辨识表 CSV</button>
       <button class="btn-ghost" onclick="exportJSA()">⬇️ 导出 JSA 表 CSV</button>
-      <button class="btn-ghost" onclick="exportAll()">📦 导出全套（风险+JSA+预案）ZIP</button>
+      <button class="btn-ghost" onclick="exportAll()">📦 导出全套（风险+JSA+预案）</button>
+      <button class="btn-ghost" style="background:linear-gradient(135deg,#2d6bb5,#1a4d8c);color:#fff" onclick="exportWord()">📄 导出 Word 文档</button>
     </div>
     <div class="tab-body" id="body"></div>
   </div>
@@ -176,6 +177,7 @@ tbody tr:hover{background:#FAFBFD}
 <script>
 const API = "";
 let lastOutput = null;
+let lastRecordId = null;
 let lastPayload = null;
 const STEPS = ["解析作业输入信息","匹配历史知识库","AI 生成 风险辨识表","AI 生成 JSA LEC 法","AI 生成 应急预案","后处理 LEC 自动计算"];
 
@@ -356,6 +358,8 @@ function parseAndHandle(chunk){
       lastOutput = data.output;
       render(lastOutput);
     }, 500);
+  } else if(eventType==="saved"){
+    lastRecordId = data.record_id || null;
   } else if(eventType==="error"){
     showError(data.message);
   }
@@ -451,6 +455,12 @@ function exportAll(){
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a"); a.href=url; a.download=`风险识别全套_${date}.txt`; a.click();
   URL.revokeObjectURL(url);
+}
+
+function exportWord(){
+  if(!lastOutput){ alert("还没数据，请先跑 AI 风险识别"); return; }
+  if(!lastRecordId){ alert("记录 ID 未捕获，请刷新页面后重新跑一遍"); return; }
+  window.location.href = `${API}/api/export/risk/${lastRecordId}`;
 }
 </script>
 </body>
