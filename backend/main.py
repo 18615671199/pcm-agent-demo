@@ -11,7 +11,7 @@ load_dotenv()
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 
 from .models import (
     AgentRunResponse,
@@ -323,3 +323,40 @@ async def delivery_html():
     from pathlib import Path
     p = Path(__file__).resolve().parent.parent / "DELIVERY.html"
     return FileResponse(str(p), media_type="text/html")
+
+
+# ── Word 导出 ──
+@app.get("/api/export/risk/{rid}")
+async def export_risk_docx(rid: int):
+    """按 record_id 导出风险识别 Word 文档"""
+    from .export_docx import build_risk_docx
+    from datetime import datetime
+    rec = storage.get_risk(rid)
+    if not rec:
+        raise HTTPException(404, f"risk record {rid} not found")
+    data = build_risk_docx(rec["output"], rec["input"])
+    ts = datetime.now().strftime("%Y%m%d")
+    fname = f"风险识别报告_{rec.get('project','项目')}_{rec.get('work_name','作业')}_{ts}.docx"
+    return Response(
+        content=data,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{fname.encode('utf-8').decode('latin-1')}"},
+    )
+
+
+@app.get("/api/export/quality/{rid}")
+async def export_quality_docx(rid: int):
+    """按 record_id 导出质量检查 Word 文档"""
+    from .export_docx import build_quality_docx
+    from datetime import datetime
+    rec = storage.get_quality(rid)
+    if not rec:
+        raise HTTPException(404, f"quality record {rid} not found")
+    data = build_quality_docx(rec["output"], rec["input"])
+    ts = datetime.now().strftime("%Y%m%d")
+    fname = f"质量检查表_{rec.get('project','项目')}_{rec.get('work_name','作业')}_{ts}.docx"
+    return Response(
+        content=data,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{fname.encode('utf-8').decode('latin-1')}"},
+    )
