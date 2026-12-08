@@ -288,10 +288,11 @@ async def checklist_query(
 
 
 # ---------- 静态：embed.html ----------
+_STATIC_NO_CACHE = {"Cache-Control": "no-cache, no-store, must-revalidate, max-age=0", "Pragma": "no-cache", "Expires": "0"}
 def _static_html(name: str) -> FileResponse:
     from pathlib import Path
     p = Path(__file__).resolve().parent.parent / "frontend" / name
-    return FileResponse(str(p), media_type="text/html")
+    return FileResponse(str(p), media_type="text/html", headers=_STATIC_NO_CACHE)
 
 @app.get("/embed.html")
 async def embed():
