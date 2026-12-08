@@ -125,7 +125,8 @@ tbody tr:hover{background:#FAFBFD}
   <div class="pane" id="paneResult" style="display:none">
     <div class="pane-h">
       <h3>📋 AI 生成 质量检查表</h3>
-      <button style="margin-left:auto;background:linear-gradient(135deg,var(--green),#0d6b2f);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px" onclick="exportChecklist()">⬇️ 导出检查表</button>
+      <button style="margin-left:auto;background:linear-gradient(135deg,var(--green),#0d6b2f);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px" onclick="exportChecklist()">⬇️ 导出检查表 CSV</button>
+      <button style="background:linear-gradient(135deg,#2d6bb5,#1a4d8c);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px" onclick="exportWord()">📄 导出 Word 文档</button>
     </div>
     <div id="body" style="overflow-x:auto">
     </div>
@@ -135,6 +136,7 @@ tbody tr:hover{background:#FAFBFD}
 <script>
 const API = "";
 let lastOutput = null;
+let lastRecordId = null;
 let lastPayload = null;
 const STEPS = ["解析作业输入信息","匹配历史检查表样","AI 生成 质量检查表","AI 计算 合格率统计","后处理 结果规范化"];
 
@@ -285,7 +287,8 @@ function parseAndHandle(chunk){
       lastOutput = data.output;
       render(lastOutput);
     }, 500);
-  } else if(eventType==="error"){ showError(data.message); }
+  } else if(eventType==="saved"){ lastRecordId = data.record_id || null; }
+  else if(eventType==="error"){ showError(data.message); }
 }
 
 function showError(msg){
@@ -311,6 +314,12 @@ function exportChecklist(){
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a"); a.href=url; a.download="质量检查表_"+new Date().toISOString().slice(0,10)+".csv"; a.click();
   URL.revokeObjectURL(url);
+}
+
+function exportWord(){
+  if(!lastOutput) return alert("请先点击『开始 AI 生成检查表』");
+  if(!lastRecordId) return alert("记录 ID 未捕获，请刷新页面后重新跑一遍");
+  window.location.href = `${API}/api/export/quality/${lastRecordId}`;
 }
 
 document.getElementById("btnRun").onclick = () => {
